@@ -15,6 +15,10 @@
 <meta name="apple-mobile-web-app-title" content="Avatar Kvíz">
 <meta name="theme-color" content="#082f49">
 <style>
+/* Školské písané písmo — Playwrite Slovensko, © 2023 The Playwrite Project Authors,
+   licencia SIL OFL 1.1 (avatar-assets/pismo-OFL.txt). Je vložené priamo tu, aby
+   fungovalo aj offline, a sú v ňom len písmená, ktoré kvíz používa (7 kB). */
+@font-face{font-family:'PisanePismo';font-display:block;src:url(data:font/woff2;base64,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) format('woff2')}
 /* Písmo sa už NEŤAHÁ z internetu (Google Fonts). V offline režime — teda presne
    vtedy, keď má PWA fungovať — sa nikdy nestihlo načítať a navyše blokovalo
    vykreslenie. Nunito sa použije, ak ho zariadenie má; inak zaokrúhlené
@@ -304,6 +308,21 @@ body::after{
 .a-swatch{width:clamp(30px,9vw,42px);height:clamp(30px,9vw,42px);border-radius:50%;
   border:2px solid rgba(255,255,255,.55);
   box-shadow:inset 0 -6px 12px rgba(0,0,0,.4),0 3px 10px rgba(0,0,0,.5)}
+/* ── PÍSMENÁ — papierik s linajkami ako v písanke ── */
+.pismo{width:100%;max-width:104px;height:auto;display:block;border-radius:10px;background:#fffdf5;
+  box-shadow:0 3px 10px rgba(0,0,0,.45)}
+.pismo line{stroke:#93c5fd;stroke-width:.8}
+.pismo text{fill:#1e3a8a;font-weight:400;text-anchor:middle}
+.pismo .pisane{font-family:'PisanePismo';font-size:40px}
+.pismo .tlacene{font-family:Roboto,-apple-system,'Helvetica Neue',Arial,sans-serif;font-size:54px}
+.pis-box{display:none;justify-content:center;margin:9px 0 2px}
+.pis-box.show{display:flex}
+.pis-box .pismo{width:150px;max-width:150px}
+/* Názov písmena by bol nápoveda, preto sa ukáže až po odpovedi. */
+.ans-btn.tajne:not(:disabled) .a-txt{display:none}
+.ans-btn.ans-btn.tajne{padding-top:30px}   /* číslo možnosti nesmie prekryť papierik */
+.pis-tvary{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;text-align:center;font-size:.68rem;line-height:1.2}
+.pis-tvary .pismo{max-width:none;margin-bottom:3px}
 .a-num{color:#ffffff;font-family:var(--font);
   font-size:clamp(1.75rem,6.4vw,2.5rem);font-weight:900;
   text-shadow:0 2px 10px rgba(0,0,0,.85);line-height:1}
@@ -595,6 +614,7 @@ body.hotovo .ctrl-row,body.hotovo #cfgWrap,body.hotovo .pill-vedlajsi{display:no
       <div class="math-box" id="mathBox">
         <div class="math-row" id="mathRow"></div>
       </div>
+      <div class="pis-box" id="pisBox"></div>
 
       <!-- ANSWERS -->
       <div class="ans-grid" id="ansGrid"></div>
@@ -1337,7 +1357,7 @@ const DIFF_BY_SKILL={
   // Bezpečnosť tu bola tiež ako „ľahšia" a keďže dva takéto otázky sú v kvíze
   // vždy, zaberali polovicu miesta určeného pre ľahké otázky. Nie sú to však
   // výplňové otázky — sú to nácviky správania, ktoré tam patria vždy.
-  "bezpečnosť":"stredná",
+  "bezpečnosť":"stredná","písmená":"stredná",
   // stredné — treba si spomenúť alebo krátko premyslieť
   "protiklady":"stredná","čas":"stredná","doprava":"stredná","príroda":"stredná",
   "ročné obdobia":"stredná","počasie":"stredná","emócie":"stredná",
@@ -1359,6 +1379,65 @@ const DIFF_HARD_HINTS=[
   "Prečo si ľudia stavajú základne","Čím sa Na'vi prepájajú s tvormi",
   "Čo do skupiny NEPATRÍ","Ktoré z týchto zvierat NIE JE vták",
 ];
+/* PÍSMENÁ — veľké a malé, tlačené a písané.
+   Prváčke sa pletú štyri podoby toho istého písmena. Hlas nesmie prečítať názov
+   možnosti („malé písané pé") — tým by prezradil odpoveď — preto majú otázky
+   príznak `tiche` a popisok pod písmenom sa ukáže až po odpovedi.
+   Texty otázok musia byť jedinečné, lebo sa podľa nich ukladá hra aj chyby. */
+const PISMENA={
+  // písmeno: [ako sa číta, slovo, podobné veľké, podobné malé]
+  A:["a","auto","OD","od"],B:["bé","balón","PR","lh"],C:["cé","cukor","EG","eo"],D:["dé","dom","OB","ab"],
+  E:["e","elektrina","CB","cl"],F:["ef","farba","TP","jl"],G:["gé","guma","CY","yj"],H:["há","hora","KN","bk"],
+  I:["i","ihla","JT","ju"],J:["jé","jablko","IY","ig"],K:["ká","koza","HR","hl"],L:["el","les","SI","be"],
+  M:["em","mama","NH","nu"],N:["en","noha","MU","mh"],O:["o","oko","AC","ac"],P:["pé","pes","BF","ny"],
+  R:["er","ryba","KP","zv"],S:["es","slon","LJ","rz"],T:["té","tiger","FI","lk"],U:["u","ucho","VN","nv"],
+  V:["vé","voda","UY","ur"],Y:["ypsilon","","VG","vg"],Z:["zet","zub","ET","rc"],
+};
+// Tieto majú veľkú a malú podobu rovnakú, líšia sa len výškou. Vedľa seba by
+// bola otázka chytákom, nie učením.
+const ROVNAKE_PODOBY="COSUVZ";
+function pismeno(c,pisane){
+  const velke=c===c.toUpperCase();
+  return {pis:{c,pisane},txt:`${velke?"veľké":"malé"} ${pisane?"písané":"tlačené"} „${c}“`};
+}
+function buildLetterQuestions(){
+  const list=[];
+  const add=(q,a,w,diff,explain,extra)=>list.push({cat:"gen",type:"pic",skill:"písmená",fixedDiff:diff,q,a,w,explain,...extra});
+  const TIP={true:"Písané písmená píšeme do písanky.",false:"Tlačené písmená vidíš v knihách."};
+  Object.entries(PISMENA).forEach(([V,[,slovo,podVelke,podMale]],n)=>{
+    const m=V.toLowerCase(),ako=slovo?` ako ${slovo}`:"",rovnake=ROVNAKE_PODOBY.includes(V);
+    const ine=(c,pisane)=>[...(c===V?podVelke:podMale)].map(x=>pismeno(x,pisane));
+    // 1) Nájdi podobu: „Ktoré je veľké písané P?" Tlačená je len jedna na písmeno.
+    [[V,true],[m,true],[n%2?V:m,false]].forEach(([c,pisane])=>{
+      if(rovnake&&!pisane)return;
+      const spravna=pismeno(c,pisane);
+      add(`Ktoré je ${spravna.txt}${ako}?`,spravna,
+        [rovnake?ine(c,pisane)[0]:pismeno(c===V?m:V,pisane),pismeno(c,!pisane)],
+        pisane?"stredná":"ľahšia",`Toto je ${spravna.txt}. ${TIP[pisane]}`,{tiche:true,tvary:V});
+    });
+    // 2) Pomenuj podobu, ktorú vidíš.
+    const [c,pisane]=[[V,true],[m,true],[V,false],[m,false]][n%4];
+    const nazov=(x,p)=>({txt:`${x===V?"veľké":"malé"} ${p?"písané":"tlačené"}`}),d=c===V?m:V;
+    add(`Aké je toto písmeno „${V}“? Veľké alebo malé, tlačené alebo písané?`,nazov(c,pisane),
+      [rovnake?nazov(d,!pisane):nazov(d,pisane),nazov(c,!pisane)],
+      "stredná",`Na obrázku je ${pismeno(c,pisane).txt}. ${TIP[pisane]}`,{ukaz:{c,pisane},tvary:V});
+    [V,m].forEach(c=>{
+      const tl=pismeno(c,false),pi=pismeno(c,true),vm=c===V?"veľké":"malé";
+      // 3) Od tlačeného k písanému.
+      add(`Toto je ${tl.txt}. Ktoré písané je to isté písmeno?`,pi,ine(c,true),
+        "výzva",`${tl.txt[0].toUpperCase()+tl.txt.slice(1)} a ${pi.txt} je to isté písmeno.`,{ukaz:tl.pis,tiche:true,tvary:V});
+      // 4) Prečítaj písané. Písmená na výber sú aj v texte, aby bol jedinečný.
+      const vyber=[c,...(c===V?podVelke:podMale)],hole=x=>({pis:{c:x,pisane:false},txt:`„${x}“`,rec:PISMENA[x.toUpperCase()].slice(0,2)});
+      const abc=[...vyber].sort().map(x=>`„${x}“`);
+      add(`Prečítaj ${vm} písané písmeno. Je to ${abc[0]}, ${abc[1]} alebo ${abc[2]}?`,hole(c),vyber.slice(1).map(hole),
+        "výzva",`Je to ${pi.txt}${ako}.`,{ukaz:pi.pis,citaj:`Prečítaj ${vm} písané písmeno. Ktoré to je?`,tajne:true,tvary:V});
+    });
+    // 5) Malé k veľkému.
+    add(`Toto je ${pismeno(V,true).txt}. Ktoré malé k nemu patrí?`,pismeno(m,true),ine(m,true),
+      "výzva",`K veľkému písanému „${V}“ patrí malé písané „${m}“.`,{ukaz:{c:V,pisane:true},tiche:true,tvary:V});
+  });
+  return uniqueByQ(list);
+}
 function assignDifficulty(q){
   if(q.fixedDiff)return q.fixedDiff;   // otázka si náročnosť určila sama
   if(q.cat==="math"){
@@ -1375,7 +1454,7 @@ function assignDifficulty(q){
   return DIFF_BY_SKILL[q.skill]||q.diff||"stredná";
 }
 function buildQuestionBank(){
-  const all=[...buildMathQuestions(),...buildGeneralQuestions(),...buildAvatarQuestions()];
+  const all=[...buildMathQuestions(),...buildGeneralQuestions(),...buildLetterQuestions(),...buildAvatarQuestions()];
   all.forEach(q=>{q.diff=assignDifficulty(q);});
   return all;
 }
@@ -1417,10 +1496,21 @@ function takeBalanced(pool,count){
   if(picked.length<count)picked.push(...vazenyShuffle(pool.filter(q=>!picked.includes(q))).slice(0,count-picked.length));
   return picked.slice(0,count);
 }
+// Každá otázka o inom písmene a pokiaľ sa dá, inej náročnosti (teda iný typ úlohy).
+function vyberPismena(kolko){
+  const zoznam=vazenyShuffle(poolBySkill("gen","písmená")),von=[];
+  [q=>!von.some(x=>x.tvary===q.tvary||(x.diff===q.diff&&!vratene.has(q.q))),
+   q=>!von.some(x=>x.tvary===q.tvary),()=>true]
+    .forEach(f=>zoznam.forEach(q=>{if(von.length<kolko&&!von.includes(q)&&f(q))von.push(q);}));
+  return von;
+}
 function takeGeneral(count){
   const safety=vazenyShuffle(poolBySkill("gen","bezpečnosť")).slice(0,count>6?2:1);
-  const restPool=QUESTIONS.filter(q=>q.cat==="gen"&&q.skill!=="bezpečnosť"&&!safety.includes(q));
-  return [...safety,...takeBalanced(restPool,count-safety.length)].slice(0,count);
+  // Písmená majú tiež isté miesto: tri v celom kvíze, dve v krátkom. Do zvyšku
+  // sa už nemiešajú — je ich v banke toľko, že by vytlačili ostatné okruhy.
+  const pismena=vyberPismena(count>6?3:2);
+  const restPool=QUESTIONS.filter(q=>q.cat==="gen"&&q.skill!=="bezpečnosť"&&q.skill!=="písmená");
+  return [...safety,...pismena,...takeBalanced(restPool,count-safety.length-pismena.length)].slice(0,count);
 }
 function poolBySkill(cat,skill){return QUESTIONS.filter(q=>q.cat===cat&&q.skill===skill);}
 function composeQuiz(){
@@ -1614,7 +1704,12 @@ function cleanSpeechText(txt){
     .trim()
     .replace(/^(,|\.)+\s*/,"");
 }
-function speechText(txt){return cislaNaSlova(cleanSpeechText(txt));}
+// Písmeno v úvodzovkách čítame menom („P" → pé). Samotné veľké P niektoré
+// hlasy čítajú ako „veľké pé" a otázka na malé písmeno by potom mýlila.
+function pismenaNaSlova(txt){
+  return String(txt).replace(/„([A-Za-z])“/g,(cele,c)=>(PISMENA[c.toUpperCase()]||[cele])[0]);
+}
+function speechText(txt){return cislaNaSlova(cleanSpeechText(pismenaNaSlova(txt)));}
 /* OBRAZOVKA NEZHASNE UPROSTRED OTÁZKY.
    Telefón nastavený na spánok po 15 sekundách zhasol, kým dieťa rozmýšľalo —
    a s ním skončilo aj čítanie a mikrofón. Appka preto drží obrazovku zapnutú
@@ -1710,11 +1805,11 @@ async function readFull(q,opts){
   if(stale())return;                 // dieťa medzitým odpovedalo
   try{
   const intro=voiceMode==="story" ? "Poďme do Pandory. " : "";
-  await new Promise(r=>spk(intro+q.q,r));
+  await new Promise(r=>spk(intro+(q.citaj||q.q)+(q.tiche?" Pozri sa na písmená a vyber.":""),r));
   if(stale())return;
   await ms(cfg.pause);
   if(stale())return;
-  for(let i=0;i<opts.length;i++){
+  for(let i=0;i<opts.length&&!q.tiche;i++){   // pri písmenách by názov možnosti prezradil odpoveď
     if(stale())return;
     // Dvojbodka tu spôsobovala, že hlas prečítal „jedna ku osem jabĺčok".
     // Poradie hovoríme rovno slovom a vetu ukončíme bodkou.
@@ -1729,7 +1824,7 @@ async function readFull(q,opts){
   if(mojaEpocha!==ttsEpoch)return;   // medzitým začalo novšie čítanie
   setNR("");speaking=false;
   if(answered)return;
-  setVoiceReady(true,"🎤 Počúvam — povedz odpoveď alebo napríklad „možnosť jedna“.");
+  setVoiceReady(true,q.tiche?"🎤 Počúvam — povedz číslo, napríklad „možnosť jedna“.":"🎤 Počúvam — povedz odpoveď alebo napríklad „možnosť jedna“.");
   spustiAutoMic();                   // mikrofón sa zapne sám, netreba klikať
 }
 function ulozNastavenia(){
@@ -2101,6 +2196,13 @@ function matchVoiceAnswer(spoken){
   if(!ciselne&&podlaPoradia(spokenOptionIndex(spoken,false)))return true;
   // 4) Zhoda slov v texte odpovede.
   const spokenNorm=normSpeech(spoken);
+  // Písmená: „pé" alebo „pes". Kde je odpoveďou podoba písmena, platí len číslo —
+  // zopakovaním otázky („veľké písané pé") by sa inak odpovedalo samo.
+  if(q.tiche)return false;
+  if(q.tajne){
+    const o=opts.find(o=>[...o.rec,o.pis.c].some(x=>x&&normSpeech(x)===spokenNorm));
+    return !!(o&&vyber(o));
+  }
   // Presná zhoda celej odpovede má absolútnu prednosť.
   const presna=opts.find(o=>normSpeech(o.txt)===spokenNorm);
   if(presna&&vyber(presna))return true;
@@ -2130,8 +2232,23 @@ function ikonaOdpovede(opt){
   if(farba)return `<span class="a-swatch" style="background:${farba}"></span>`;
   return `<span class="a-ico">${opt.img||SVG_DOT}</span>`;
 }
+// Písmeno na papieriku s linajkami. Výška voči linajkám ukáže, či je veľké alebo malé.
+function svgPismeno({c,pisane}){
+  return `<svg class="pismo" viewBox="0 0 100 76" aria-hidden="true"><line x1="0" x2="100" y1="13" y2="13"/>${pisane?'<line x1="0" x2="100" y1="32" y2="32"/>':""}<line x1="0" x2="100" y1="52" y2="52"/><text x="50" y="52" class="${pisane?"pisane":"tlacene"}">${c}</text></svg>`;
+}
+function ukazPismeno(p){
+  const box=document.getElementById("pisBox");
+  box.innerHTML=p?svgPismeno(p):"";box.classList.toggle("show",!!p);
+}
+// Po odpovedi sa ukážu všetky štyri podoby vedľa seba — to je to, čo sa má naučiť.
+function styriPodoby(V){
+  const m=V.toLowerCase();
+  return `<div class="pis-tvary">${[[V,false,"veľké tlačené"],[m,false,"malé tlačené"],[V,true,"veľké písané"],[m,true,"malé písané"]]
+    .map(([c,pisane,n])=>`<div>${svgPismeno({c,pisane})}${n}</div>`).join("")}</div>`;
+}
 function makeBtn(opt,isMath){
   const b=document.createElement("button");b.className="ans-btn";
+  if(opt.pis){b.classList.add("tajne");b.innerHTML=`${svgPismeno(opt.pis)}<span class="a-txt">${opt.txt}</span>`;return b;}
   if(isMath){
     const n=opt.apples||0;const appleStr=jablcka(n);
     b.innerHTML=`<span class="a-num">${n}</span><span class="a-apples">${appleStr}</span><span class="a-txt">${opt.txt}</span>`;
@@ -2144,7 +2261,7 @@ function showMath(m){
 }
 function hideMath(){document.getElementById("mathBox").style.display="none";}
 function getStage(n){let s=STAGES[0];for(const st of STAGES)if(n>=st.n)s=st;return s;}
-function showLearning(text){const box=document.getElementById("learnBox");box.innerHTML=`💡 ${text}`;box.classList.add("show");}
+function showLearning(text){const box=document.getElementById("learnBox");box.innerHTML=`💡 ${text}`;const q=questions[cur];if(q&&q.tvary)box.innerHTML+=styriPodoby(q.tvary);box.classList.add("show");}
 function clearLearning(){const box=document.getElementById("learnBox");box.textContent="";box.classList.remove("show");document.getElementById("badgeRow").innerHTML="";}
 function addBadge(label){
   if(earnedBadges.has(label))return;earnedBadges.add(label);
@@ -2165,19 +2282,19 @@ function renderQ(){
   const q=questions[cur];
   if(!q)return;                                  // poistka proti prázdnemu stavu
   document.getElementById("stageTxt").textContent=trening?"💪 Precvičujeme chyby":getStage((cur+1)*30/questions.length).lbl;
-  document.getElementById("catTxt").innerHTML=CAT_LABELS[q.cat]||"";
+  document.getElementById("catTxt").innerHTML=q.tvary?'<span class="cat-label cat-gen">🔤 Písmená</span>':(CAT_LABELS[q.cat]||"");
   document.getElementById("diffTxt").textContent=trening?"💪 bez bodov":(DIFF_BADGE[q.diff]||"");
   document.getElementById("qText").textContent=q.q;
   document.getElementById("feedback").textContent="";document.getElementById("feedback").className="feedback";
   document.getElementById("nextBtn").className="next-btn";document.getElementById("voiceStat").textContent="";setNR("");
   document.getElementById("qNum").textContent=cur+1;document.getElementById("qTot").textContent=questions.length;
   updStats();updProgress();
-  const isMath=q.type==="math";if(isMath)showMath(q.mathQ);else hideMath();
+  const isMath=q.type==="math";if(isMath)showMath(q.mathQ);else hideMath();ukazPismeno(q.ukaz);
   const opts=shuffle([{...q.a,correct:true},...q.w.map(x=>({...x,correct:false}))]);
   const grid=document.getElementById("ansGrid");grid.innerHTML="";grid.className="ans-grid"+(opts.length>3?" two-col":"");
   opts.forEach((opt,i)=>{
     const b=makeBtn(opt,isMath);
-    b.setAttribute("aria-label",`Možnosť ${i+1}: ${opt.txt}`);
+    b.setAttribute("aria-label",opt.pis?`Možnosť ${i+1}`:`Možnosť ${i+1}: ${opt.txt}`);
     b.addEventListener("click",()=>pickAnswer(b,opt,opt.correct,q));
     grid.appendChild(b);
   });
@@ -2695,6 +2812,8 @@ function skipQuestion(){
  }
  // Náhrada má rovnakú náročnosť a nie je z posledných kvízov. Predtým bola úplne
  // náhodná, takže preskočením sa ťažká otázka vymenila za ľahkú.
+ // Písmená sa menia za písmená a ostatné za ostatné, nech ich je v kvíze stále rovnako.
+ var druh=pool.filter(function(q){return !q.tvary===!questions[cur].tvary;});if(druh.length)pool=druh;
  var rovnake=pool.filter(function(q){return q.diff===questions[cur].diff;});
  questions[cur]=vazenyShuffle(rovnake.length?rovnake:pool)[0];
  skipsLeft--;
