@@ -5,7 +5,7 @@
 //     Vďaka tomu sa po nahratí novej verzie na GitHub appka vždy aktualizuje.
 //   • Obrázky, ikony     → NAJPRV CACHE (menia sa zriedka, načítajú sa okamžite).
 // ════════════════════════════════════════════════
-const VERSION = "v12";
+const VERSION = "v13";
 const CACHE_NAME = "avatar-kviz-" + VERSION;
 
 const ASSETS = [
@@ -47,7 +47,9 @@ const ZAKLAD = ASSETS.filter(a => !/avatar_\d+\.(jpg|webp)$/.test(a));
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(ZAKLAD))
+      // cache:"reload" — inak by sa do novej verzie mohol uložiť starý súbor
+      // z vyrovnávacej pamäte prehliadača (GitHub Pages ju drží 10 minút)
+      .then(cache => cache.addAll(ZAKLAD.map(a => new Request(a, { cache: "reload" }))))
       .catch(() => {})   // keď je jeden súbor nedostupný, inštalácia nespadne
   );
   self.skipWaiting();
@@ -74,10 +76,13 @@ self.addEventListener("fetch", event => {
   if (isHTML) {
     // NAJPRV SIEŤ — vždy najnovšia verzia appky
     event.respondWith(
-      fetch(req)
+      // no-cache = vždy sa opýtaj servera, či nie je novšia verzia
+      fetch(req, { cache: "no-cache" })
         .then(res => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then(c => c.put(req, copy)).catch(() => {});
+          if (res.ok) {                    // chybovú stránku si neukladaj
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then(c => c.put(req, copy)).catch(() => {});
+          }
           return res;
         })
         .catch(() => caches.match(req).then(r => r || caches.match("index.html")))
@@ -90,8 +95,12 @@ self.addEventListener("fetch", event => {
     caches.match(req).then(cached => {
       if (cached) return cached;
       return fetch(req).then(res => {
-        const copy = res.clone();
-        caches.open(CACHE_NAME).then(c => c.put(req, copy)).catch(() => {});
+        // Uloží sa len podarené stiahnutie. Predtým sa zapamätala aj chyba 404
+        // a obrázok už potom chýbal natrvalo.
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then(c => c.put(req, copy)).catch(() => {});
+        }
         return res;
       });
     })

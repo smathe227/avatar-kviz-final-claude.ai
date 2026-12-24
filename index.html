@@ -31,9 +31,8 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 
 /* ── POZADIE ───────────────────────────────────────────────
-   Ohnivá bola predtým pod tromi tmavými vrstvami naraz (vlastná opacita
-   .75, scrim nad ňou a tmavý gradient celej stránky), takže z nej zostal
-   len modrosivý šum. Teraz je fotka v plnej sýtosti a tmavne len tam, kde
+   Ohnivá bola predtým stlmená (vlastná opacita .75 a tmavá vrstva nad ňou),
+   takže z nej zostal len modrosivý šum. Teraz je fotka v plnej sýtosti a tmavne len tam, kde
    je to potrebné pre čitateľnosť — okraje a spodok. Teplo dodávajú dve
    ohnivé žiary (vľavo hore, vpravo dole) a nad tým stúpajú iskry. */
 body{
@@ -124,8 +123,11 @@ body::after{
 
 /* ── SPEED ROW ── */
 .btn-cfg{border-color:rgba(148,163,184,.4);color:#cbd5e1;padding:8px 11px;font-size:1rem}
-.cfg-wrap{max-height:0;overflow:hidden;opacity:0;transition:max-height .28s ease,opacity .22s ease}
-.cfg-wrap.open{max-height:260px;opacity:1}
+/* visibility:hidden — inak sa dalo tabulátorom dostať na Reset v zavretých
+   nastaveniach, hoci ho nebolo vidno. */
+.cfg-wrap{max-height:0;overflow:hidden;opacity:0;visibility:hidden;
+  transition:max-height .28s ease,opacity .22s ease,visibility .28s}
+.cfg-wrap.open{max-height:420px;opacity:1;visibility:visible}
 .speed-row{display:flex;align-items:center;gap:6px;justify-content:center;
   margin-bottom:8px;flex-wrap:wrap}
 .speed-lbl{font-family:var(--font);font-size:.82rem;color:#94a3b8}
@@ -193,6 +195,8 @@ body::after{
 .q-badge{background:rgba(2,6,23,.66);border:1px solid rgba(103,232,249,.28);
   border-radius:10px;padding:4px 9px;font-weight:800;font-size:.74rem;color:#cbe9ff;white-space:nowrap}
 .q-badge:last-child{margin-left:auto}
+/* štítok kategórie má vlastný rám, druhý okolo neho je navyše */
+#catTxt{padding:0;border:0;background:none}#catTxt .cat-label{margin:0}
 /* Na telefóne by sa tri odznaky zlomili do dvoch riadkov a vytláčali otázku.
    Etapu vynecháme — postup už ukazuje pruh nad otázkou. */
 @media(max-width:560px){#stageTxt{display:none}}
@@ -222,8 +226,9 @@ body::after{
 .m-group{display:flex;flex-direction:column;align-items:center;gap:4px}
 .m-num{color:#ffffff;font-size:clamp(2rem,7vw,3rem);font-weight:900;
   text-shadow:0 2px 8px rgba(0,0,0,.8);line-height:1}
-.m-apples{font-size:clamp(.9rem,3vw,1.3rem);letter-spacing:1px;line-height:1.4;
-  max-width:130px;word-break:break-all;text-align:center}
+/* Riadky po piatich robí jablcka(); nesmú sa zalomiť, inak sa zle rátajú. */
+.m-apples{font-size:clamp(.9rem,3vw,1.2rem);letter-spacing:1px;line-height:1.4;
+  white-space:nowrap;text-align:center}
 .m-sign{color:#fbbf24;font-size:clamp(2rem,7vw,3rem);font-weight:900;
   text-shadow:0 2px 6px rgba(0,0,0,.6)}
 .m-eq{color:#a5b4fc;font-size:clamp(1.5rem,5vw,2.2rem);font-weight:900}
@@ -295,7 +300,7 @@ body::after{
   font-size:clamp(1.75rem,6.4vw,2.5rem);font-weight:900;
   text-shadow:0 2px 10px rgba(0,0,0,.85);line-height:1}
 .a-apples{font-size:clamp(.72rem,2.6vw,1.05rem);line-height:1.25;
-  max-width:100%;word-break:break-all;text-align:center;display:block;
+  max-width:100%;white-space:nowrap;text-align:center;display:block;
   filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
 .a-txt{font-family:var(--font);font-weight:800;font-size:clamp(.76rem,2.5vw,.94rem);
   color:#eff6ff;text-align:center;line-height:1.22;display:block;
@@ -450,7 +455,7 @@ body.hotovo .ctrl-row,body.hotovo #cfgWrap,body.hotovo .pill-vedlajsi{display:no
   <div class="gate-card">
     <h2>🌿 Avatar Kvíz: Pandora</h2>
     <p>Stlač tlačidlo a kvíz sa ti začne čítať nahlas.<br>Za každú správnu odpoveď sa rozžiari kúsok obrázka z Pandory.</p>
-    <button class="gate-btn" id="gateStart" onclick="startFresh()">▶️ Začíname!</button>
+    <button class="gate-btn" id="gateStart" onclick="novaHra()">▶️ Začíname!</button>
     <button class="gate-btn secondary" id="gateResume" style="display:none" onclick="startResume()">↩️ Pokračovať v rozohranom kvíze</button>
   </div>
 </div>
@@ -483,15 +488,15 @@ body.hotovo .ctrl-row,body.hotovo #cfgWrap,body.hotovo .pill-vedlajsi{display:no
 <div id="cfgWrap" class="cfg-wrap">
 <div class="speed-row">
   <span class="speed-lbl">🎤 Tempo:</span>
-  <button class="sp-btn" onclick="setSpd(0.82,this)">Pomaly</button>
-  <button class="sp-btn active" id="spdNorm" onclick="setSpd(0.96,this)">Normálne</button>
-  <button class="sp-btn" onclick="setSpd(1.12,this)">Rýchlo</button>
+  <button class="sp-btn" data-spd="0.82" onclick="setSpd(0.82,this)">Pomaly</button>
+  <button class="sp-btn active" id="spdNorm" data-spd="0.96" onclick="setSpd(0.96,this)">Normálne</button>
+  <button class="sp-btn" data-spd="1.12" onclick="setSpd(1.12,this)">Rýchlo</button>
 </div>
 <div class="voice-mode-row">
   <span class="speed-lbl">🔊 Hlas:</span>
-  <button class="sp-btn active" id="voiceSoft" onclick="setVoiceMode('soft',this)">Jemný</button>
-  <button class="sp-btn" onclick="setVoiceMode('story',this)">Rozprávač</button>
-  <button class="sp-btn" onclick="setVoiceMode('focus',this)">Krátky</button>
+  <button class="sp-btn active" id="voiceSoft" data-mode="soft" onclick="setVoiceMode('soft',this)">Jemný</button>
+  <button class="sp-btn" data-mode="story" onclick="setVoiceMode('story',this)">Rozprávač</button>
+  <button class="sp-btn" data-mode="focus" onclick="setVoiceMode('focus',this)">Krátky</button>
 </div>
 <div class="voice-mode-row mic-mode-row">
   <span class="speed-lbl">🎤 Mikrofón:</span>
@@ -629,7 +634,18 @@ let questions=[], cur=0, score=0, corr=0, wrong=0, streak=0, bestStreak=0,
     voiceMode="soft", voiceReady=false;
 let wrongByQ=[], answeredLog=[], earnedBadges=new Set();
 let bestScore=Number(localStorage.getItem("avatarQuizBestScore")||0);
-let recog=null, recogOn=false;
+let recog=null;
+let recogOn=false;           // počúvame a výsledok nás zaujíma
+let recogBezi=false;         // rozpoznávač naozaj beží (od start() po onend)
+let recogCaka=false;         // nové počúvanie čaká, kým dobehne staré
+let dalejPokusy=0;           // koľkokrát sme po odpovedi počúvali na „ďalej" naprázdno
+let micPreruseny=false;      // počúvanie prerušilo odchod z appky
+// Niektoré prehliadače (napr. okno otvorené z Messengeru) hlas alebo mikrofón
+// vôbec nemajú. Bez tejto kontroly appka spadla hneď pri prvej odpovedi
+// a tlačidlo „Ďalej" sa neobjavilo.
+const MA_HLAS="speechSynthesis" in window&&typeof SpeechSynthesisUtterance!=="undefined";
+const MA_MIC=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+if(!MA_HLAS)audioOn=false;
 // Koľkokrát sa mikrofón po dočítaní zapol sám bez toho, aby dieťa niečo povedalo.
 // Po druhom prázdnom pokuse už čakáme na stlačenie tlačidla, aby mikrofón
 // nebežal donekonečna.
@@ -658,6 +674,8 @@ let revealOrder=[];          // poradie odkrývania dielikov (náhodné)
 let quizRunning=false;       // beží hra? (bráni ovládaniu pred spustením)
 const SAVE_KEY="avatarQuizStav";
 const HIST_KEY="avatarQuizHistoria";
+const VIDENE_KEY="avatarQuizVidene";       // naposledy položené otázky
+const NASTAV_KEY="avatarQuizNastavenia";   // tempo, štýl a zapnutie hlasu
 
 // Vlastné SVG ikony geometrických tvarov — konzistentné vo všetkých prehliadačoch
 // (na rozdiel od emoji, ktoré sa medzi telefónmi líšia). Farby ladia s paletou appky.
@@ -677,6 +695,13 @@ const SVG_APPLE=`<svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 7c
 const SVG_NUM=`<svg viewBox="0 0 24 24" width="30" height="30"><path d="M6 8h3M6 12h3M6 16h3M14 8h4M14 12h4M14 16h4" stroke="#67e8f9" stroke-width="2.1" stroke-linecap="round"/></svg>`;
 const SVG_CLOCK=`<svg viewBox="0 0 24 24" width="30" height="30"><circle cx="12" cy="12" r="9" fill="none" stroke="#fbbf24" stroke-width="2.1"/><path d="M12 7v5l3.2 2" fill="none" stroke="#fbbf24" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
+// Jabĺčok sa kreslí presne toľko, koľko hovorí číslo, po piatich v riadku.
+// Predtým sa kreslilo najviac desať, takže kto ich pri štrnástke rátal, narátal 10.
+function jablcka(n){
+  const riadky=[];
+  for(let zost=n;zost>0;zost-=5)riadky.push("🍎".repeat(Math.min(5,zost)));
+  return riadky.join("<br>");
+}
 function appleTxt(n){
   if(n===1)return "1 jabĺčko";
   if(n>=2&&n<=4)return `${n} jabĺčka`;
@@ -780,9 +805,13 @@ function buildMathQuestions(){
   }
   let ti=0;
   for(let a=4;a<=20;a++)for(let b=1;b<=Math.min(10,a);b++){
+    // Predtým tu bol strop na počet príkladov, takže nad desať zostalo len
+    // odčítanie jednotky (11 − 1, 12 − 1…). Teraz je z druhej desiatky každý druhý príklad.
+    if(a>10&&(b===1||(a+b)%2))continue;
     const res=a-b;
-    addMath(list,subStories[ti++%subStories.length](a,b),a,"−",b,res,"odčítanie",a<=12?"ľahšia":"stredná",`Odoberieme menšiu časť: ${a} − ${b} = ${res}.`);
-    if(list.length>=150)break;
+    // Najťažšie je odčítanie s prechodom cez desiatku, napríklad 13 − 5.
+    const cezDesiatku=a>10&&a%10<b;
+    addMath(list,subStories[ti++%subStories.length](a,b),a,"−",b,res,"odčítanie",a<=10?"ľahšia":(cezDesiatku?"výzva":"stredná"),`Odoberieme: ${a} − ${b} = ${res}.`);
   }
   const shapes=[
     ["Ktorý tvar má tri rovné strany?",SVG_TRIANGLE,"Trojuholník",[[SVG_SQUARE,"Štvorec"],[SVG_CIRCLE,"Kruh"]],"geometria","Trojuholník má vždy 3 strany."],
@@ -792,10 +821,10 @@ function buildMathQuestions(){
     ["Koľko rohov spočítaš na štvorci?",SVG_SQUARE,"4",[[SVG_SQUARE,"3"],[SVG_SQUARE,"0"]],"geometria","Štvorec má 4 rohy — po jednom v každom kúte."],
     ["Koľko strán má trojuholník?",SVG_TRIANGLE,"3",[[SVG_TRIANGLE,"4"],[SVG_TRIANGLE,"5"]],"geometria","Slovo trojuholník napovedá: má 3 strany."],
     ["Ktorý tvar sa kotúľa najľahšie?",SVG_CIRCLE,"Kruh",[[SVG_SQUARE,"Štvorec"],[SVG_TRIANGLE,"Trojuholník"]],"geometria","Kruh je okrúhly, preto sa vie kotúľať."],
-    ["Ktorý tvar môže byť na dopravnej značke STOP?",SVG_OCTAGON,"Osemuholník",[[SVG_CIRCLE,"Kruh"],[SVG_TRIANGLE,"Trojuholník"]],"geometria","Značka STOP má tvar s ôsmimi stranami."],
+    ["Aký tvar má dopravná značka STOP?",SVG_OCTAGON,"Osemuholník",[[SVG_CIRCLE,"Kruh"],[SVG_TRIANGLE,"Trojuholník"]],"geometria","Značka STOP má tvar s ôsmimi stranami."],
     ["Ktorý tvar pripomína strechu domčeka?",SVG_TRIANGLE,"Trojuholník",[[SVG_CIRCLE,"Kruh"],[SVG_RECT,"Obdĺžnik"]],"geometria","Strecha na obrázku často vyzerá ako trojuholník."],
     ["Ktorý tvar má dva páry rovnako dlhých strán?",SVG_RECT,"Obdĺžnik",[[SVG_CIRCLE,"Kruh"],[SVG_TRIANGLE,"Trojuholník"]],"geometria","Obdĺžnik má protiľahlé strany rovnako dlhé."],
-    ["Ktorý tvar má presne 5 strán?",SVG_PENTAGON,"Päťuholník",[[SVG_SQUARE,"Štvorec"],[SVG_TRIANGLE,"Trojuholník"]],"geometria","Päťuholník má 5 strán — napríklad tvar domčeka s ihlanovou strechou."],
+    ["Ktorý tvar má presne 5 strán?",SVG_PENTAGON,"Päťuholník",[[SVG_SQUARE,"Štvorec"],[SVG_TRIANGLE,"Trojuholník"]],"geometria","Päťuholník má 5 strán — vyzerá ako domček so špicatou strechou."],
     ["Ktorý tvar nemá ani jednu rovnú stranu?",SVG_CIRCLE,"Kruh",[[SVG_RECT,"Obdĺžnik"],[SVG_OCTAGON,"Osemuholník"]],"geometria","Kruh je celý zaoblený, žiadna strana nie je rovná."],
   ];
   // Porovnávanie na konkrétnych tanierikoch — pre dieťa názornejšie než "skupina A/B".
@@ -843,6 +872,18 @@ function buildMathQuestions(){
     addPic(list,"math",`Aké číslo nasleduje v rade ${a}, ${b}, ${c}?`,SVG_NUM,String(d),
       [[SVG_NUM,String(w[0])],[SVG_NUM,String(w[1])]],"číselný rad","stredná",
       `Čísla idú po sebe o jedno menej: ${a}, ${b}, ${c}, a potom ${d}.`);
+  }
+
+  // Rady s väčším krokom — tie už treba naozaj prekuknúť, nestačí počítať po jednom.
+  const radyKrok=[[2,4,6,8],[1,3,5,7],[10,12,14,16],[5,10,15,20],[3,6,9,12],[20,18,16,14],[9,7,5,3],[20,15,10,5],[12,9,6,3],[11,13,15,17]];
+  const krokSlovom={2:"dva",3:"tri",5:"päť"};
+  for(const [a,b,c,d] of radyKrok){
+    const krok=Math.abs(b-a), dolu=b<a;
+    // typická chyba: dieťa pokračuje po jednom alebo opačným smerom
+    const w=wrongNums(d,[dolu?c-1:c+1,b,dolu?d-1:d+1],0,20);
+    addPic(list,"math",`Aké číslo nasleduje v rade ${a}, ${b}, ${c}?`,SVG_NUM,String(d),
+      [[SVG_NUM,String(w[0])],[SVG_NUM,String(w[1])]],"číselný rad","výzva",
+      `Čísla idú vždy o ${krokSlovom[krok]} ${dolu?"menej":"viac"}: ${a}, ${b}, ${c}, a potom ${d}.`);
   }
 
   // ===== PÁRNE / NEPÁRNE =====
@@ -918,7 +959,7 @@ function buildMathQuestions(){
       `${cel} − ${a} = ${b}.`);
   }
 
-  return uniqueByQ(list).slice(0,320);
+  return uniqueByQ(list).slice(0,400);
 }
 
 function buildGeneralQuestions(){
@@ -975,11 +1016,11 @@ function buildGeneralQuestions(){
     ["Keď nájdeš lieky alebo tabletky, čo je správne?","🚫","Nedávať si ich do úst",[["🍬","Ochutnať ich"],["🎒","Schovať ich"],["👅","Olízať ich"]],"Lieky môžu byť nebezpečné. Berú sa iba od rodiča alebo lekára."],
     ["Keď zvoní neznámy človek a si doma bez rodiča, čo spravíš?","🚪","Neotvorím dvere",[["🔓","Otvorím hneď"],["📢","Poviem, že som sama"],["🏠","Pozvem ho dnu"]],"Neznámym ľuďom neotvárame, keď nie je pri nás dospelý."],
     ["Ak ti niekto na ihrisku ubližuje, čo je najlepšie?","🗣️","Povedať to dospelému",[["🤐","Mlčať"],["🥊","Biť sa"],["🏃","Utiecť ďaleko sama"]],"Keď nám niekto ubližuje, povieme to rodičovi, učiteľovi alebo inému bezpečnému dospelému."],
-    ["Keď ti kamarát povie, aby si mala nebezpečné tajomstvo, čo spravíš?","👨‍👩‍👧","Poviem to rodičovi",[["🤫","Nikomu nepoviem"],["😟","Budem sa báť sama"],["🎁","Sľúbim za darček"]],"Tajomstvá, pri ktorých sa bojíš alebo je niekto v nebezpečí, treba povedať dospelému."],
+    ["Keď ti kamarát prezradí niečo nebezpečné a chce, aby si to tajila, čo spravíš?","👨‍👩‍👧","Poviem to rodičovi",[["🤫","Nikomu nepoviem"],["😟","Budem sa báť sama"],["🎁","Budem mlčať za darček"]],"Tajomstvá, pri ktorých sa bojíš alebo je niekto v nebezpečí, treba povedať dospelému."],
     ["Čo spravíš, keď sa porežeš a tečie krv?","🩹","Zavolám dospelého",[["🙈","Schovám ruku"],["🧃","Polejem to džúsom"],["🏃","Bežím po ulici"]],"Pri poranení zavoláme dospelého a ranu ošetríme."],
     ["Ak sa stratíš na výlete, čo je dobrý nápad?","📍","Zostať na viditeľnom mieste",[["🌲","Bežať hlboko do lesa"],["🚗","Sadnúť do cudzieho auta"],["🙈","Schovať sa"]],"Keď sa stratíš, zostaň tam, kde ťa ľahšie nájdu, a popros bezpečného dospelého."],
     ["Keď ti neznámy človek ponúka sladkosť, čo je bezpečné?","🙅","Nezobrať ju bez rodiča",[["🍭","Hneď ju zjesť"],["🎒","Schovať ju"],["🚶","Ísť s ním"]],"Od cudzích ľudí neberieme sladkosti ani darčeky bez rodiča."],
-    ["Koho môžeš poprosiť o pomoc v uniforme?","👮","Policajta",[["🐕","Psa"],["🧸","Hračku"],["🌳","Strom"]],"Policajt alebo záchranár v uniforme vie pomôcť v núdzi."],
+    ["Na aké číslo zavoláš, keď treba rýchlo sanitku, hasičov alebo policajtov?","📞","112",[["📞","123"],["📞","555"],["📞","100"]],"Číslo 112 je tiesňová linka. Voláme na ňu, len keď sa naozaj stane niečo vážne."],
     ["Čo máš urobiť, keď počuješ sirénu sanitky na ceste?","🛑","Zastaviť a dávať pozor",[["🏃","Vbehnúť na cestu"],["🎧","Nevšímať si to"],["🙈","Zavrieť oči"]],"Siréna znamená, že ide pomoc. Pri ceste zastavíme a dávame pozor."],
     ["Keď si nie si istá, či je niečo bezpečné, čo spravíš?","🤔","Spýtam sa rodiča",[["🎲","Skúsim to naslepo"],["🤫","Nikomu nepoviem"],["🏃","Utečiem"]],"Keď si nie si istá, opýtaj sa rodiča alebo dospelého, ktorému veríš."],
     ["Čo spravíš, keď ťa niekto tlačí do niečoho, čo sa ti nepáči?","✋","Poviem nahlas NIE a odídem",[["😶","Poslúchnem, aby bol pokoj"],["🤫","Nikomu to nepoviem"],["😊","Budem sa tváriť, že mi to nevadí"]],"Svoje NIE máš právo povedať vždy — aj kamarátovi, aj dospelému."],
@@ -989,11 +1030,11 @@ function buildGeneralQuestions(){
   ];
   safety.forEach(x=>addPic(list,"gen",x[0],x[1],x[2],x[3],"bezpečnosť","stredná",x[4]));
   const facts=[
-    ["Čo potrebuje rastlina, aby rástla?","💧","Vodu",[["🧱","Tehlu"],["🧦","Ponožku"]],"príroda","Rastliny potrebujú vodu, svetlo a zeminu."],
+    ["Čo potrebuje rastlina okrem vody, aby rástla?","☀️","Svetlo",[["🌑","Tmu"],["🧂","Soľ"]],"príroda","Listy si pomocou svetla vyrábajú potravu. V úplnej tme by rastlina zoslabla."],
     ["Prečo dávame jedlo do chladničky?","🦠","Aby sa nepokazilo",[["🍬","Aby bolo sladšie"],["🔥","Aby sa uvarilo"]],"domácnosť","V chlade sa jedlo kazí pomalšie — baktériám, ktoré ho kazia, sa v chlade nedarí."],
     ["Ktoré zviera sa v zime ukladá na zimný spánok?","🐻","Medveď",[["🦊","Líška"],["🐺","Vlk"]],"zvieratá","Medveď prespí zimu v brlohu. Líška ani vlk nespia — celú zimu hľadajú potravu."],
     ["Čo si musíš dať na hlavu, keď ideš na bicykli?","🪖","Prilbu",[["🧢","Šiltovku"],["🕶️","Slnečné okuliare"]],"bežný život","Prilba drží pri páde hlavu v bezpečí. Šiltovka ani okuliare ju neochránia."],
-    ["Ktorý dopravný prostriedok jazdí po koľajniciach?","🚆","Vlak",[["✈️","Lietadlo"],["🚲","Bicykel"]],"doprava","Vlak jazdí po koľajniciach."],
+    ["Ktorý dopravný prostriedok jazdí v meste pod zemou?","🚇","Metro",[["🚋","Električka"],["🚎","Trolejbus"]],"doprava","Metro jazdí v tuneloch pod zemou, napríklad v Prahe alebo vo Viedni."],
     ["Prečo si ruky umývame mydlom a nie len vodou?","🧼","Zmyje aj to, čo očami nevidíme",[["👃","Aby ruky voňali"],["💧","Aby boli mokré"]],"hygiena","Na rukách sú drobné baktérie, ktoré očami nevidíme. Voda sama ich nezmyje, mydlo áno."],
     ["Ktorý orgán v tele rozvádza krv?","❤️","Srdce",[["🫁","Pľúca"],["🧠","Mozog"]],"telo","Srdce tlčie celý deň a tlačí krv do celého tela. Pľúca dýchajú a mozog myslí."],
     ["Ako dlho si máme čistiť zuby?","⏳","Asi dve minúty",[["⚡","Päť sekúnd"],["🕐","Celú hodinu"]],"hygiena","Dve minúty stačia, aby sa zuby naozaj vyčistili. Päť sekúnd je málo a hodina je zbytočne veľa."],
@@ -1007,30 +1048,30 @@ function buildGeneralQuestions(){
     ["Akú farbu dostaneme, keď zmiešame žltú a modrú?","🟢","Zelenú",[["🔴","Červenú"],["🟤","Hnedú"]],"farby","Žltá a modrá spolu dajú zelenú — skús to vodovkami."],
     ["Koľko farieb vidíme v dúhe?","🌈","Sedem",[["🌈","Tri"],["🌈","Desať"]],"farby","V dúhe rozoznávame sedem farieb: červenú, oranžovú, žltú, zelenú, modrú, indigovú a fialovú."],
     ["Akú farbu dostaneme, keď zmiešame červenú a bielu?","🌸","Ružovú",[["⚫","Čiernu"],["🟢","Zelenú"]],"farby","Biela každú farbu zosvetlí, preto z červenej vznikne ružová."],
-    ["Čím cestujeme po nebi?","✈️","Lietadlom",[["🚲","Bicyklom"],["⛵","Loďou"]],"doprava","Lietadlo lieta vysoko na oblohe."],
-    ["Čím cestujeme po vode?","⛵","Loďou",[["🚗","Autom"],["🚆","Vlakom"]],"doprava","Loď alebo čln plávajú po vode."],
+    ["Čo dokáže stáť vo vzduchu na jednom mieste?","🚁","Vrtuľník",[["✈️","Dopravné lietadlo"],["🚀","Raketa"]],"doprava","Vrtuľník drží vo vzduchu veľká vrtuľa. Dopravné lietadlo musí letieť stále dopredu, inak by kleslo."],
+    ["Ako sa volá človek, ktorý riadi vlak?",null,"Rušňovodič",[[null,"Pilot"],[null,"Kapitán"]],"doprava","Vlak riadi rušňovodič, lietadlo pilot a loď kapitán."],
     ["Čo poháňa obyčajný bicykel bez motora?","🦵","Naše nohy",[["⛽","Benzín"],["💨","Vietor"]],"doprava","Obyčajný bicykel sa hýbe len vtedy, keď šliapeme do pedálov."],
-    ["Čo sa stane s vodou, keď ju dáme do mrazničky?","🧊","Zmrzne na ľad",[["💨","Zmení sa na paru"],["🫗","Zmizne"]],"domácnosť","V mrazničke je pod nulou, tam voda tuhne na ľad. Na paru sa mení až vtedy, keď vrie."],
+    ["Čo sa stane s vodou, keď ju dáme do mrazničky?","🧊","Zmrzne na ľad",[["💨","Zmení sa na paru"],["🕳️","Zmizne"]],"domácnosť","V mrazničke je pod nulou, tam voda tuhne na ľad. Na paru sa mení až vtedy, keď vrie."],
     ["Ktorá vec pláva na vode?","🪵","Drevo",[["🪨","Kameň"],["🔑","Kľúč"]],"domácnosť","Drevo je ľahšie než voda, preto pláva. Kameň aj kľúč sú ťažšie a klesnú na dno."],
     ["Čo je ťažšie — kilo peria alebo kilo kameňov?","⚖️","Vážia rovnako",[["🪨","Kilo kameňov"],["🪶","Kilo peria"]],"logika","Kilo je vždy kilo. Perie len zaberie oveľa viac miesta, ale váži rovnako."],
     ["Prečo v zime nosíme viac vrstiev oblečenia?","🧥","Medzi vrstvami zostane teplý vzduch",[["🎨","Aby sme boli farební"],["🏃","Aby sme rýchlejšie bežali"]],"počasie","Vzduch medzi vrstvami funguje ako perinka a drží teplo pri tele."],
-    ["Kde rastú listy?","🌳","Na strome",[["🚲","Na bicykli"],["🍽️","Na tanieri"]],"príroda","Listy rastú na rastlinách a stromoch."],
+    ["Ktorý strom má namiesto listov ihličie?",null,"Smrek",[[null,"Dub"],[null,"Lipa"]],"príroda","Smrek má ihličie a je zelený aj v zime. Dub aj lipa listy na jeseň zhodia."],
     ["Koľko nôh má pavúk?","🕷️","8",[["🕷️","6"],["🕷️","10"]],"zvieratá","Pavúk má osem nôh — preto nie je hmyz. Hmyz má šesť nôh."],
     ["Z čoho sa pečie chlieb?","🌾","Z múky",[["🥛","Z mlieka"],["🍖","Z mäsa"]],"jedlo","Múka sa melie zo zrniek obilia a z nej sa zamiesi cesto na chlieb."],
-    ["Čo má malú a veľkú ručičku a ukazuje čas?","⏰","Hodiny",[["🧸","Hračka"],["🌷","Kvet"]],"čas","Hodiny majú dve ručičky a ukazujú nám čas."],
-    ["Čo povieš, keď ti niekto pomôže?","🙏","Ďakujem",[["😠","Nič nepoviem"],["🏃","Choď preč"]],"správanie","Keď nám niekto pomôže, poďakujeme sa — povieme ďakujem."],
+    ["Koľko minút má jedna hodina?","⏱️","60",[["⏱️","30"],["⏱️","100"]],"čas","Hodina má šesťdesiat minút. Tridsať minút je pol hodiny."],
+    ["Čo povieš, keď ti niekto pomôže?","🙏","Ďakujem",[["😠","Nič nepoviem"],["🏃","Choď preč"]],"správanie","Keď nám niekto pomôže, poďakujeme — povieme ďakujem."],
     ["Ktoré ročné obdobie prichádza po zime?","🌸","Jar",[["❄️","Zima"],["🍂","Jeseň"]],"čas","Po zime prichádza jar."],
     ["Čo vyrastie zo žubrienky?","🐸","Žaba",[["🐟","Ryba"],["🦎","Jašterica"]],"zvieratá","Žubrienka sa vylíhne vo vode, potom jej narastú nohy a stane sa z nej žaba."],
     ["Čo pri búrke zbadáme skôr — blesk alebo hrom?","⚡","Blesk",[["🔊","Hrom"],["🤝","Oboje naraz"]],"počasie","Svetlo letí rýchlejšie ako zvuk. Preto blesk vidíme skôr, než hrom zaznie."],
     ["Koľko prstov máš na oboch rukách spolu?","🙌","10",[["✋","5"],["🖐️","12"]],"telo","Na jednej ruke päť a na druhej päť — spolu desať."],
     ["Ktorá časť dňa je najtmavšia?","🌙","Noc",[["🌅","Ráno"],["☀️","Poludnie"]],"čas","V noci je vonku tma, preto vtedy spíme."],
-    ["Čo robí včela?","🐝","Zbiera peľ a robí med",[["🎨","Maľuje obrázky"],["📚","Číta knihy"]],"zvieratá","Včely zbierajú peľ z kvetov a vyrábajú med."],
-    ["Kam patria odpadky, ktoré vyhodíme?","🗑️","Do koša",[["🌳","Na trávu"],["🏞️","Do rieky"]],"príroda","Odpadky patria do koša, aby bola príroda čistá."],
+    ["Z čoho včely vyrábajú med?","🌸","Zo sladkej šťavy z kvetov",[["🌾","Zo suchej trávy"],["💧","Z dažďovej vody"]],"zvieratá","Tá šťava sa volá nektár. Včely ju nosia do úľa a premenia na med."],
+    ["Do ktorého kontajnera patrí starý papier?","🔵","Do modrého",[["🟡","Do žltého"],["🟢","Do zeleného"]],"príroda","Modrý kontajner je na papier, žltý na plasty a zelený na sklo."],
     ["Ktorá časť rastliny je pod zemou a saje vodu?","🌱","Koreň",[["🌸","Kvet"],["🍃","List"]],"príroda","Koreň drží rastlinu v zemi a saje z nej vodu. Kvet aj list sú nad zemou."],
-    ["Ktoré zviera je na svete najväčšie?","🐋","Modrá veľryba",[["🐘","Slon"],["🦒","Žirafa"]],"zvieratá","Modrá veľryba je najväčšie zviera na svete — je dlhšia ako autobus. Slon je najväčší na zemi, žirafa najvyššia."],
+    ["Ktoré zviera je na svete najväčšie?","🐋","Modrá veľryba",[["🐘","Slon"],["🦒","Žirafa"]],"zvieratá","Modrá veľryba je najväčšie zviera na svete — je dlhšia ako autobus. Slon je najväčší na súši, žirafa najvyššia."],
     ["Ktorá rieka tečie cez Bratislavu?","🌊","Dunaj",[["🏞️","Váh"],["💧","Hron"]],"moja krajina","Cez Bratislavu tečie Dunaj, najväčšia rieka na Slovensku. Váh a Hron tečú inde."],
 
-    ["Ako sa cíti človek, ktorý sa smeje a skáče od radosti?","😄","Šťastne",[["😢","Smutne"],["😠","Nahnevane"]],"emócie","Smiech a skákanie ukazujú radosť."],
+    ["Kamarátka má zaťaté päste a mračí sa. Čo asi cíti?","😠","Hnev",[["😄","Radosť"],["😴","Ospalosť"]],"emócie","Zaťaté päste a zamračená tvár ukazujú hnev. Pocity vieme často spoznať aj bez slov."],
     ["Čo je dobré urobiť, keď je kamarát smutný?","🤗","Utešiť ho a spýtať sa, čo sa stalo",[["😆","Vysmiať sa mu"],["🙈","Odísť preč"]],"emócie","Keď je niekto smutný, pomôže záujem a milé slovo."],
     ["Ako sa volá pocit, keď sa niečoho bojíme?","😨","Strach",[["😴","Ospalosť"],["🤩","Nadšenie"]],"emócie","Strach je pocit, ktorý nás varuje pred nebezpečenstvom."],
     ["Čo pomáha, keď sa nahneváš?","🌬️","Zhlboka sa nadýchnuť a upokojiť",[["👊","Udrieť niekoho"],["📣","Kričať na všetkých"]],"emócie","Pomalý dych pomáha upokojiť hnev."],
@@ -1038,45 +1079,45 @@ function buildGeneralQuestions(){
 
     ["V ktorom ročnom období padá zo stromov lístie?","🍂","Na jeseň",[["🌷","Na jar"],["🏖️","V lete"]],"ročné obdobia","Na jeseň stromy zhadzujú listy."],
     ["Ktoré ročné obdobie prichádza po lete?","🍂","Jeseň",[["🌸","Jar"],["❄️","Zima"]],"ročné obdobia","Poradie je jar, leto, jeseň, zima — po lete teda nasleduje jeseň."],
-    ["V ktorom období sú prázdniny pri mori najdlhšie?","☀️","V lete",[["🎄","V zime"],["🌱","Na jar"]],"ročné obdobia","Letné prázdniny sú najdlhšie."],
+    ["V ktorom ročnom období sú najdlhšie školské prázdniny?","☀️","V lete",[["🎄","V zime"],["🌱","Na jar"]],"ročné obdobia","Letné prázdniny trvajú celý júl a august."],
     ["Kedy začínajú kvitnúť prvé kvety?","🌸","Na jar",[["🥶","V zime"],["🍄","Na jeseň"]],"ročné obdobia","Na jar sa príroda prebúdza a kvitne."],
     ["Koľko ročných období máme počas roka?","🗓️","Štyri",[["🗓️","Dve"],["🗓️","Sedem"]],"ročné obdobia","Jar, leto, jeseň a zima — spolu štyri."],
 
-    ["V ktorej krajine žijeme?","🇸🇰","Na Slovensku",[["🇮🇹","V Taliansku"],["🇪🇬","V Egypte"]],"moja krajina","Naša krajina sa volá Slovensko."],
-    ["Ako sa volá hlavné mesto Slovenska?","🏛️","Bratislava",[["🗼","Paríž"],["🎡","Viedeň"]],"moja krajina","Bratislava je hlavné mesto Slovenska."],
-    ["Akou rečou sa u nás doma rozprávame?","🗣️","Po slovensky",[["🇬🇧","Po anglicky"],["🇫🇷","Po francúzsky"]],"moja krajina","Náš materinský jazyk je slovenčina."],
-    ["Ako sa volajú vysoké hory na severe Slovenska?","🏔️","Tatry",[["🌋","Sopky"],["🏜️","Duny"]],"moja krajina","Tatry sú naše najvyššie hory."],
+    ["S ktorou krajinou susedí Slovensko?","🇨🇿","S Českom",[["🇮🇹","S Talianskom"],["🇪🇬","S Egyptom"]],"moja krajina","Slovensko susedí s Českom, Poľskom, Ukrajinou, Maďarskom a Rakúskom."],
+    ["Ako sa volá hlavné mesto Slovenska?","🏛️","Bratislava",[["🏙️","Košice"],["🏰","Praha"]],"moja krajina","Hlavné mesto je Bratislava. Košice sú druhé najväčšie slovenské mesto, Praha je v Česku."],
+    ["Čo je na slovenskom znaku?",null,"Dvojitý kríž na troch vrchoch",[[null,"Lev s korunou"],[null,"Orol s mečom"]],"moja krajina","Na slovenskom znaku je biely dvojitý kríž na troch modrých vrchoch. Pozri sa naň na našej vlajke."],
+    ["Ako sa volajú najvyššie hory na Slovensku?","🏔️","Tatry",[["🏔️","Alpy"],["🏔️","Himaláje"]],"moja krajina","Naše najvyššie hory sú Tatry. Alpy sú napríklad v Rakúsku a Himaláje ďaleko v Ázii."],
 
-    ["Čo sa objaví na oblohe po daždi, keď svieti slnko?","🌈","Dúha",[["⛄","Snehuliak"],["🌵","Kaktus"]],"počasie","Dúha vznikne, keď slnko presvieti dažďové kvapky."],
-    ["Čo počujeme počas búrky po blesku?","⛈️","Hrmenie",[["🎵","Hudbu"],["🔔","Zvonček"]],"počasie","Po blesku prichádza zvuk — hrom."],
-    ["Čo robí vietor s listami na strome?","🍃","Hýbe nimi",[["🧊","Zmrazí ich"],["🎨","Namaľuje ich"]],"počasie","Vietor je pohybujúci sa vzduch, ktorý hýbe listami."],
-    ["Ako sa volajú biele útvary na oblohe, z ktorých prší?","☁️","Oblaky",[["🪨","Skaly"],["🎈","Balóny"]],"počasie","Z oblakov padá dážď alebo sneh."],
+    ["Čo musí svietiť cez kvapky dažďa, aby sme uvideli dúhu?","☀️","Slnko",[["⚡","Blesk"],["⭐","Hviezda"]],"počasie","Dúha vznikne, keď slnko presvieti dažďové kvapky a rozloží svetlo na farby."],
+    ["Ako sa volajú ľadové guľôčky, ktoré padajú z búrkového oblaku?",null,"Krúpy",[[null,"Rosa"],[null,"Hmla"]],"počasie","Keď kvapky vysoko v oblaku zamrznú, padajú ako ľadové guľôčky. Voláme ich krúpy."],
+    ["Čím zmeriame, ako je vonku teplo?","🌡️","Teplomerom",[["⚖️","Váhou"],["📏","Pravítkom"]],"počasie","Teplomer ukazuje teplotu. Váha meria hmotnosť a pravítko dĺžku."],
+    ["Z čoho sú oblaky na oblohe?","💧","Z maličkých kvapiek vody",[["🐑","Z vlny"],["🔥","Z dymu"]],"počasie","Oblak tvoria maličké kvapky vody. Keď sa spoja a oťažejú, začne pršať."],
 
-    ["Čím hráme na klavíri?","🎹","Prstami",[["🦶","Nosom"],["👂","Ušami"]],"hudba a umenie","Na klavíri hráme prstami na klávesoch."],
-    ["Čo potrebujeme na maľovanie obrázka?","🎨","Farby a štetec",[["🔧","Skrutkovač"],["🍴","Vidličku"]],"hudba a umenie","Na maľovanie potrebujeme farby a štetec."],
-    ["Čím vydávame zvuk, keď spievame?","🎤","Hlasom",[["👐","Rukami"],["🦶","Nohami"]],"hudba a umenie","Pri speve používame hlas. Keď spieva veľa ľudí naraz, voláme to zbor."],
+    ["Ktorý hudobný nástroj má struny?","🎻","Husle",[["🥁","Bubon"],["🎺","Trúbka"]],"hudba a umenie","Husle majú štyri struny a hrá sa na nich sláčikom. Do trúbky fúkame a na bubon búchame."],
+    ["Ktoré dve farby zmiešaš, aby si dostala oranžovú?",null,"Červenú a žltú",[[null,"Modrú a bielu"],[null,"Zelenú a čiernu"]],"hudba a umenie","Červená a žltá spolu dajú oranžovú."],
+    ["Ako sa volá skupina ľudí, ktorí spolu spievajú?",null,"Zbor",[[null,"Orchester"],[null,"Publikum"]],"hudba a umenie","Zbor spieva, orchester hrá na nástrojoch a publikum počúva."],
 
-    ["Čo je viac: 3 alebo 8?",SVG_NUM,"8",[[SVG_NUM,"3"],[SVG_NUM,"Sú rovnaké"]],"logika","Číslo 8 je väčšie ako 3."],
-    ["Ktoré číslo nasleduje hneď po čísle 9?",SVG_NUM,"10",[[SVG_NUM,"8"],[SVG_NUM,"1"]],"logika","Po deviatke nasleduje desiatka."],
-    ["Ktoré z týchto zvierat NIE JE vták?","🦇","Netopier",[["🦉","Sova"],["🦆","Kačka"]],"logika","Netopier síce lieta, ale nemá perie a mláďatá pije mlieko — je to cicavec."],
-    ["Čo do skupiny NEPATRÍ: jablko, hruška, mrkva?","🥕","Mrkva",[["🍎","Jablko"],["🍐","Hruška"]],"logika","Jablko a hruška sú ovocie, mrkva je zelenina."],
-    ["Ktoré z týchto zvierat je najväčšie?","🐘","Slon",[["🐁","Myš"],["🐈","Mačka"]],"logika","Slon je z týchto troch zvierat najväčší."],
+    ["Ktoré číslo je najväčšie: 12, 9 alebo 15?",SVG_NUM,"15",[[SVG_NUM,"12"],[SVG_NUM,"9"]],"logika","Pätnásť je viac ako dvanásť aj deväť.","stredná"],
+    ["Ktoré číslo je medzi číslami 14 a 16?",SVG_NUM,"15",[[SVG_NUM,"13"],[SVG_NUM,"17"]],"logika","Ideme po poradí: štrnásť, pätnásť, šestnásť.","stredná"],
+    ["Ktoré z týchto zvierat NIE JE vták?","🦇","Netopier",[["🦉","Sova"],["🦆","Kačka"]],"logika","Netopier síce lieta, ale nemá perie a mláďatá kŕmi mliekom — je to cicavec."],
+    ["Čo do skupiny NEPATRÍ: jablko, hruška, mrkva?","🥕","Mrkva",[["🍎","Jablko"],["🍐","Hruška"]],"logika","Jablko a hruška sú ovocie, mrkva je zelenina.","stredná"],
+    ["Myš, pes a slon sa postavia od najmenšieho po najväčšieho. Kto bude v strede?","🐕","Pes",[["🐁","Myš"],["🐘","Slon"]],"logika","Myš je najmenšia, slon najväčší, takže pes stojí medzi nimi."],
 
     // ═══ DOPLNENÉ: okruh „logika\u201c mal iba 5 otázok, hoci z neho kvíz berie
     //     dve do každého hrania — tie isté sa preto opakovali takmer zakaždým. ═══
     ["Ak je dnes utorok, aký deň bude zajtra?","📅","Streda",[["📅","Pondelok"],["📅","Piatok"]],"logika","Po utorku nasleduje streda.","výzva"],
     ["Ak je dnes štvrtok, aký deň bol včera?","📅","Streda",[["📅","Piatok"],["📅","Nedeľa"]],"logika","Deň pred štvrtkom je streda.","výzva"],
-    ["Mama je staršia ako dcéra. Kto je mladší?","👧","Dcéra",[["👩","Mama"],["⚖️","Sú rovnako staré"]],"logika","Keď je mama staršia, dcéra musí byť mladšia.","výzva"],
+    ["Anička má 6 rokov a jej brat je o 2 roky starší. Koľko rokov má brat?","🎂","8 rokov",[["🎂","4 roky"],["🎂","7 rokov"]],"logika","Starší znamená viac: 6 a 2 je spolu 8.","výzva"],
     ["Peter je vyšší ako Zuzka a Zuzka je vyššia ako Miško. Kto je najvyšší?","🧒","Peter",[["👧","Zuzka"],["👦","Miško"]],"logika","Peter je vyšší než Zuzka a Zuzka než Miško — najvyšší je teda Peter.","výzva"],
-    ["Čo je ťažšie: kilo peria alebo kilo železa?","⚖️","Sú rovnako ťažké",[["🪶","Perie"],["🔩","Železo"]],"logika","Obe vážia jeden kilogram — perie len zaberá oveľa viac miesta.","výzva"],
-    ["Ktoré slovo sa nehodí k ostatným: jar, leto, pondelok?","📅","Pondelok",[["🌷","Jar"],["☀️","Leto"]],"logika","Jar aj leto sú ročné obdobia, pondelok je deň v týždni.","výzva"],
-    ["Čo do skupiny NEPATRÍ: pes, mačka, bicykel?","🚲","Bicykel",[["🐕","Pes"],["🐈","Mačka"]],"logika","Pes a mačka sú zvieratá, bicykel je vec.","výzva"],
-    ["Ktoré z týchto zvierat NEMÁ nohy?","🐍","Had",[["🐕","Pes"],["🐎","Kôň"]],"logika","Had nemá nohy — pohybuje sa plazením.","výzva"],
-    ["Ktoré zviera je najrýchlejšie: slimák, korytnačka alebo zajac?","🐇","Zajac",[["🐌","Slimák"],["🐢","Korytnačka"]],"logika","Zajac je z týchto troch jednoznačne najrýchlejší.","výzva"],
-    ["Čo sa stane so snehuliakom, keď ho necháš na slnku?","💧","Roztopí sa",[["📈","Vyrastie"],["🔵","Zmodrie"]],"logika","Teplo premení sneh na vodu — snehuliak sa roztopí.","výzva"],
-    ["V miske sú 3 červené a 2 zelené jablká. Ktorých je viac?","🍎","Červených",[["🍏","Zelených"],["⚖️","Je ich rovnako"]],"logika","3 je viac ako 2, takže červených je viac.","výzva"],
-    ["Ak chceš upiecť koláč, čo urobíš najskôr?","🥣","Pripravím si suroviny",[["🍰","Zjem ho"],["🧽","Umyjem riad"]],"logika","Najprv suroviny, potom pečenie a až nakoniec sa koláč je.","výzva"],
-    ["Čo do skupiny NEPATRÍ: ráno, obed, kôň?","🐎","Kôň",[["🌅","Ráno"],["🍽️","Obed"]],"logika","Ráno aj obed sú časti dňa, kôň je zviera.","výzva"],
+    ["Vláčik má tri vagóny a v každom sedia dve deti. Koľko detí sa vezie?","🚃","6",[["🚃","5"],["🚃","3"]],"logika","V každom vagóne sú dve deti: 2 a 2 a 2 je spolu 6.","výzva"],
+    ["Ktoré slovo sa nehodí k ostatným: jar, leto, pondelok?","📅","Pondelok",[["🌷","Jar"],["☀️","Leto"]],"logika","Jar aj leto sú ročné obdobia, pondelok je deň v týždni.","stredná"],
+    ["Čo do skupiny NEPATRÍ: orol, sova, motýľ?","🦋","Motýľ",[["🦅","Orol"],["🦉","Sova"]],"logika","Všetky tri lietajú, ale orol a sova sú vtáky a motýľ je hmyz.","výzva"],
+    ["Ktoré z týchto zvierat NEMÁ nohy?","🐍","Had",[["🐜","Mravec"],["🦎","Jašterica"]],"logika","Had sa pohybuje plazením. Mravec má šesť nôh a jašterica štyri.","stredná"],
+    ["Ktoré zviera beží najrýchlejšie: kôň, gepard alebo zajac?","🐆","Gepard",[["🐎","Kôň"],["🐇","Zajac"]],"logika","Gepard je najrýchlejší bežec na svete — predbehne aj auto v meste.","stredná"],
+    ["Jednu kocku ľadu dáš na slnko a druhú do tieňa. Ktorá sa roztopí skôr?","🧊","Tá na slnku",[["🧊","Tá v tieni"],["🧊","Obe naraz"]],"logika","Slnko hreje, preto sa ľad na ňom topí rýchlejšie než v tieni.","stredná"],
+    ["V miske sú štyri červené a tri zelené jablká. Koľko zelených pridáš, aby ich bolo rovnako?","🍏","1",[["🍏","2"],["🍏","3"]],"logika","Zelené sú tri a červené štyri, takže chýba jedno zelené jablko.","výzva"],
+    ["Ak chceš upiecť koláč, čo urobíš najskôr?","🥣","Pripravím si suroviny",[["🍰","Zjem ho"],["🧽","Umyjem riad"]],"logika","Najprv suroviny, potom pečenie a až nakoniec sa koláč je.","stredná"],
+    ["Čo do skupiny NEPATRÍ: pondelok, streda, január?","🗓️","Január",[["🗓️","Pondelok"],["🗓️","Streda"]],"logika","Pondelok aj streda sú dni v týždni, január je mesiac.","výzva"],
     ["Ak máš v ruke 2 kocky ľadu a pridáš ešte 3, koľko ich budeš mať?","🧊","5",[["🧊","4"],["🧊","6"]],"logika","2 a 3 je dokopy 5 kociek ľadu.","výzva"],
 
     // ═══ DOPLNENÉ: okruhy, ktoré mali len jednu-dve otázky ═══
@@ -1084,7 +1125,7 @@ function buildGeneralQuestions(){
     ["Ako pozdravíš pani učiteľku, keď ráno prídeš do školy?","👋","Dobré ráno",[["🌙","Dobrú noc"],["🤐","Nepoviem nič"]],"správanie","Ráno pozdravíme „Dobré ráno\u201c alebo „Dobrý deň\u201c.","ľahšia"],
     ["Čo urobíš, keď chceš hračku, ktorú drží kamarát?","🙏","Pekne ho poprosím",[["✊","Zoberiem mu ju"],["😭","Rozplačem sa nahlas"]],"správanie","O veci sa pýtame a prosíme, nevytrhávame ich z rúk.","ľahšia"],
     ["Čo urobíš, keď si niekomu ublížila?","💗","Ospravedlním sa",[["🙈","Budem sa tváriť, že sa nič nestalo"],["😠","Nahnevám sa ešte viac"]],"emócie","Ospravedlnenie je prvý krok, ako veci zase napraviť.","ľahšia"],
-    ["Čo nám pomáha, aby sme sa nepotočili, keď stojíme na jednej nohe?","👂","Orgán rovnováhy v uchu",[["🦴","Kosť v chodidle"],["💪","Svaly v rukách"]],"telo","Hlboko v uchu máme orgán rovnováhy. Preto sa nám točí hlava, keď sa dlho krútime.","výzva"],
+    ["Čo nám pomáha, aby sme sa neprevrátili, keď stojíme na jednej nohe?","👂","Orgán rovnováhy v uchu",[["🦴","Kosť v chodidle"],["💪","Svaly v rukách"]],"telo","Hlboko v uchu máme orgán rovnováhy. Preto sa nám točí hlava, keď sa dlho krútime.","výzva"],
     ["Koľko mliečnych zubov má zvyčajne dieťa?","🦷","20",[["🦷","10"],["🦷","32"]],"telo","Dieťa má dvadsať mliečnych zubov. Dospelý ich má až tridsaťdva.","výzva"],
     ["Kedy je najdôležitejšie umyť si ruky?","🍽️","Pred jedlom",[["🎨","Pred kreslením"],["📺","Pred pozeraním rozprávky"]],"hygiena","Ruky si umývame pred jedlom a po príchode domov.","ľahšia"],
     ["Ktorá desiata je zdravšia?","🍏","Ovocie",[["🍬","Lízanka"],["🍟","Hranolky"]],"jedlo","Ovocie dodá telu vitamíny, sladkosti len cukor.","ľahšia"],
@@ -1110,25 +1151,25 @@ function buildAvatarQuestions(){
     ["Kde sa odohráva príbeh Na'vi?","🌍","Na Pandore",[["🏙️","V meste"],["🪐","Na Saturne"]],"svet Avatar","Pandora je mesiac, kde žijú Na'vi."],
     ["Akú farbu majú Na'vi na koži najčastejšie?","🔵","Modrú",[["🟢","Zelenú"],["🔴","Červenú"]],"postavy","Na'vi sú známi modrou pokožkou."],
     ["Ako sa volá otec rodiny Sullyovcov?","🪖","Jake",[["🕷️","Spider"],["👑","Tonowari"]],"postavy","Jake Sully je otec rodiny Sullyovcov."],
-    ["Ktorá bojovníčka používa luk a je veľmi odvážna?","🏹","Neytiri",[["🔬","Grace"],["🕷️","Spider"]],"postavy","Neytiri je skúsená bojovníčka Na'vi."],
+    ["Ktorá bojovníčka používa luk a je veľmi odvážna?","🏹","Neytiri",[["🔬","Grace"],["👧","Tuk"]],"postavy","Neytiri je skúsená bojovníčka Na'vi."],
     ["Ako sa volá bohyňa prírody, ktorú Na'vi uctievajú?","🌳","Eywa",[["🌊","Metkayina"],["🦅","Ikran"]],"príroda","Eywa je pre Na'vi duch prírody, ktorý spája všetko živé. Metkayina je názov klanu a ikran je lietajúci tvor."],
-    ["Na akom tvorovi sa Na'vi učia lietať?","🦅","Na ikranovi",[["🚗","Na aute"],["🚲","Na bicykli"]],"tvory","Ikran je lietajúci tvor z Pandory."],
-    ["Ktoré prostredie je dôležité v druhom filme?","🌊","More",[["🏜️","Púšť"],["🏙️","Veľkomesto"]],"film","Druhý film trávi veľa času pri vode."],
+    ["Na akom tvorovi sa Na'vi učia lietať?","🦅","Na ikranovi",[["🐬","Na ilu"],["🐋","Na tulkunovi"]],"tvory","Ikran je lietajúci tvor z Pandory."],
+    ["Ktoré prostredie je dôležité v druhom filme?","🌊","More",[["🏜️","Púšť"],["🏔️","Zasnežené hory"]],"film","Veľká časť druhého filmu sa odohráva pri mori."],
     ["Ako sa volá veľký morský tvor podobný veľrybe?","🐋","Tulkun",[["🐬","Delfín"],["🦈","Žralok"]],"tvory","Tulkun je veľký inteligentný morský tvor."],
-    ["Ktorý klan žije pri vode?","🌊","Metkayina",[["🏔️","Horský klan"],["🏙️","Mestský klan"]],"klany","Metkayina je morský klan."],
-    ["Čo Na'vi najviac chránia?","🌿","Prírodu a domov",[["🧱","Tehly"],["📺","Televízor"]],"hodnoty","Na'vi si vážia prírodu a svoj domov."],
-    ["Čo svieti na Pandore počas noci?","✨","Rastliny",[["🕯️","Sviečky"],["🔌","Káble"]],"príroda","Mnohé rastliny na Pandore žiaria."],
+    ["Ktorý klan žije pri vode?","🌊","Metkayina",[["🌲","Omatikaya"],["🔥","Klan popola"]],"klany","Metkayina je morský klan."],
+    ["Čo Na'vi najviac chránia?","🌿","Prírodu a domov",[["💎","Vzácne kamene"],["🏰","Veľké paláce"]],"hodnoty","Na'vi si vážia prírodu a svoj domov."],
+    ["Čo svieti na Pandore počas noci?","✨","Rastliny",[["🕯️","Sviečky v oknách"],["🪨","Obyčajné kamene"]],"príroda","Mnohé rastliny na Pandore žiaria."],
     ["Ako sa volá dievča spojené s prírodou a Eywou?","🔵","Kiri",[["👧","Tuk"],["🔬","Grace"]],"postavy","Kiri cíti silné spojenie s Eywou."],
     ["Ako sa volá ľudský chlapec medzi Na'vi?","🕷️","Spider",[["🌊","Lo'ak"],["🏹","Neteyam"]],"postavy","Spider je jediný človek v partii — Lo'ak aj Neteyam sú Na'vi."],
-    ["Čím sa Na'vi prepájajú s tvormi?","🧬","Vrkočom",[["🔑","Kľúčom"],["📱","Mobilom"]],"svet Avatar","Na'vi používajú špeciálne spojenie cez vrkoč."],
+    ["Čím sa Na'vi prepájajú s tvormi?","🧬","Vrkočom",[["🐒","Chvostom"],["👂","Ušami"]],"svet Avatar","Na'vi používajú špeciálne spojenie cez vrkoč."],
     ["Ako sa volá rodina, okolo ktorej sa točí celý príbeh?","👨‍👩‍👧‍👦","Sullyovci",[["🌊","Metkayinovci"],["🔬","Augustinovci"]],"postavy","Jake, Neytiri a ich deti sú rodina Sullyovcov."],
     ["Aké oči majú mnohí Na'vi?","🟡","Žlté",[["⚪","Biele"],["🟢","Zelené"]],"postavy","Na'vi majú často žlté oči."],
-    ["Čo používa Neytiri pri love?","🏹","Luk",[["🥄","Lyžicu"],["📚","Knihu"]],"postavy","Neytiri vie výborne používať luk."],
+    ["Čo používa Neytiri pri love?","🏹","Luk",[["⚔️","Meč"],["🎣","Udicu"]],"postavy","Neytiri vie výborne používať luk."],
     ["Je Pandora na Zemi alebo ďaleko vo vesmíre?","🌘","Ďaleko vo vesmíre",[["🏙️","Na Zemi v meste"],["🏝️","Na Zemi na ostrove"]],"svet Avatar","Pandora je veľmi ďaleko od Zeme — ľudia tam museli letieť vesmírnou loďou."],
-    ["Čo sa učia deti pri morskom klane?","🌊","Plávať a dýchať pokojne",[["🚀","Lietať raketou"],["🏎️","Šoférovať auto"]],"film","Pri mori je dôležité plávanie a pokojný dych."],
-    ["Ktorý tvor lieta vysoko nad pralesom?","🦅","Ikran",[["🐋","Tulkun"],["🐢","Korytnačka"]],"tvory","Ikran patrí medzi lietajúce tvory."],
+    ["Čo sa učia deti pri morskom klane?","🌊","Plávať a dýchať pokojne",[["🧱","Stavať domy z kameňa"],["🐎","Jazdiť na pa'li"]],"film","Pri mori je dôležité plávanie a pokojný dych."],
+    ["Ktorý tvor lieta vysoko nad pralesom?","🦅","Ikran",[["🐋","Tulkun"],["🐬","Ilu"]],"tvory","Ikran patrí medzi lietajúce tvory."],
     ["Čo drží rodinu Sullyovcov pokope, aj keď je najhoršie?","💙","Držia spolu a chránia sa navzájom",[["💰","Peniaze"],["🏆","Súťaženie medzi sebou"]],"hodnoty","Sullyovci majú pravidlo: rodina drží spolu. To je ich najväčšia sila."],
-    ["Čo sa stane s vodou v Strome duší, keď sa ho Na'vi dotknú?","🌊","Rozžiari sa svetlom",[["🧊","Zamrzne"],["🔥","Začne horieť"]],"príroda","Posvätné miesta na Pandore reagujú na dotyk Na'vi jemným svetlom."],
+    ["Čo sa stane v noci s machom na Pandore, keď naň niekto stúpi?","✨","Rozžiari sa svetlom",[["🧊","Zamrzne"],["💨","Odletí"]],"príroda","Rastliny na Pandore v noci svietia a pri dotyku sa rozžiaria ešte viac."],
     ["Kto je mama detí v rodine Sullyovcov?","💙","Neytiri",[["🔬","Grace"],["👧","Kiri"]],"postavy","Neytiri je mama v rodine Sullyovcov."],
     ["Majú Jake a Neytiri deti?","👨‍👩‍👧‍👦","Áno, majú synov aj dcéry",[["🚫","Nie, nemajú žiadne"],["1️⃣","Majú iba jedno"]],"postavy","Jake a Neytiri majú veľkú rodinu — synov aj dcéry."],
     ["Čo by robila správna strážkyňa Pandory?","🌿","Chránila prírodu",[["🗑️","Hádzala odpad"],["🔥","Ničila les"]],"hodnoty","Ochrankyňa Pandory sa stará o prírodu."],
@@ -1137,27 +1178,27 @@ function buildAvatarQuestions(){
     ["Čo je zvláštne na niektorých horách na Pandore?","🏔️","Vznášajú sa vo vzduchu",[["🌋","Chrlia oheň"],["🧊","Sú z ľadu"]],"príroda","Na Pandore sú hory, ktoré sa vznášajú vysoko vo vzduchu."],
     ["Prečo je pre ľudí vzduch na Pandore nebezpečný?","😷","Nedá sa ním bez masky dýchať",[["🥶","Je príliš studený"],["🍃","Príliš voňavý"]],"svet Avatar","Vzduch na Pandore nie je pre ľudské pľúca dýchateľný bez pomôcky."],
     ["Čo je avatar v tomto príbehu?","🧬","Telo Na'vi, ktoré človek vie ovládať",[["🎮","Postavička v počítačovej hre"],["📷","Obrázok na mobile"]],"svet Avatar","Avatar je telo Na'vi, ktoré človek vie ovládať svojimi myšlienkami."],
-    ["Čím bol Jake predtým, než prišiel na Pandoru?","🎖️","Vojakom",[["👨‍🍳","Kuchárom"],["🎨","Maliarom"]],"postavy","Jake Sully bol predtým vojak."],
+    ["Čím bol Jake predtým, než prišiel na Pandoru?","🎖️","Vojakom",[["🔬","Vedcom"],["👨‍🏫","Učiteľom"]],"postavy","Jake Sully bol predtým vojak."],
     ["Čo cíti Neytiri k prírode a tvorom Pandory?","💚","Veľkú úctu a lásku",[["😠","Strach"],["😴","Nezáujem"]],"hodnoty","Neytiri a Na'vi si veľmi vážia všetky živé bytosti okolo seba."],
-    ["Kým bol otec Neytiri v klane?","👑","Náčelníkom — vodcom klanu",[["🧑‍🚀","Astronautom"],["👨‍🏫","Učiteľom v meste"]],"klany","Otec Neytiri bol náčelník — ten, kto celý klan vedie."],
-    ["Na čom jazdia Na'vi po zemi, keď sa chcú rýchlo presunúť?","🐎","Na zvierati podobnom koňovi",[["🚙","Na aute"],["🛴","Na kolobežke"]],"tvory","Na'vi jazdia na veľkom zvierati podobnom koňovi — má však šesť nôh."],
-    ["Čím sú na Pandore stromy navzájom pospájané?","🌐","Koreňmi pod zemou",[["📱","Mobilmi"],["🔌","Káblami"]],"svet Avatar","Korene stromov na Pandore sú pospájané ako veľká sieť pod zemou."],
-    ["Prečo si ľudia stavajú základne na Pandore?","⛏️","Kvôli vzácnym surovinám",[["🎡","Kvôli zábavnému parku"],["🏖️","Kvôli dovolenke"]],"svet Avatar","Ľudia prišli na Pandoru najmä kvôli vzácnym nerastom pod povrchom."],
+    ["Kým bol otec Neytiri v klane?","👑","Náčelníkom — vodcom klanu",[["🎣","Rybárom na mori"],["🪖","Vojakom zo Zeme"]],"klany","Otec Neytiri bol náčelník — ten, kto celý klan vedie."],
+    ["Na čom jazdia Na'vi po zemi, keď sa chcú rýchlo presunúť?","🐎","Na zvierati podobnom koňovi",[["🐋","Na tulkunovi"],["🐘","Na slonovi"]],"tvory","Na'vi jazdia na veľkom zvierati podobnom koňovi — má však šesť nôh."],
+    ["Čím sú na Pandore stromy navzájom pospájané?","🌐","Koreňmi pod zemou",[["🌿","Lianami vo vzduchu"],["🕸️","Pavučinami"]],"svet Avatar","Korene stromov na Pandore sú pospájané ako veľká sieť pod zemou."],
+    ["Prečo si ľudia stavajú základne na Pandore?","⛏️","Kvôli vzácnym surovinám",[["💧","Kvôli pitnej vode"],["🏖️","Kvôli dovolenke"]],"svet Avatar","Ľudia prišli na Pandoru najmä kvôli vzácnym nerastom pod povrchom."],
     ["Ako sa Na'vi starajú o svojich najmenších členov rodiny?","🤱","S veľkou láskou a ochranou",[["🙅","Nechajú ich samých"],["😐","Bez záujmu"]],"hodnoty","Rodina a deti sú pre Na'vi veľmi dôležité a chránené."],
-    ["Čo musí Jake urobiť, aby sa stal súčasťou klanu Na'vi?","🏆","Dokázať svoju odvahu a naučiť sa ich spôsob života",[["💰","Zaplatiť peniaze"],["📝","Napísať test"]],"postavy","Jake si musel zaslúžiť dôveru klanu odvahou a učením sa."],
+    ["Čo musí Jake urobiť, aby sa stal súčasťou klanu Na'vi?","🏆","Dokázať svoju odvahu a naučiť sa ich spôsob života",[["🎁","Priniesť dary zo Zeme"],["🏠","Postaviť si dom"]],"postavy","Jake si musel zaslúžiť dôveru klanu odvahou a učením sa."],
     ["Aký je vzťah medzi Na'vi a zvieratami, na ktorých jazdia?","🤝","Hlboké priateľstvo a puto",[["😨","Strach jeden z druhého"],["🤷","Žiadny vzťah"]],"hodnoty","Na'vi a ich zvieratá si vytvárajú celoživotné puto plné dôvery."],
 
     ["V akom prostredí žije klan, v ktorom vyrastala Neytiri?","🌲","V lese",[["🏜️","Na púšti"],["❄️","Na ľadovci"]],"klany","Neytiri pochádza z lesného klanu, ktorý žije medzi obrovskými stromami."],
-    ["Ako sa volá obrovské obydlie, v ktorom býva celý lesný klan?","🌳","Strom domova",[["🏢","Mrakodrap"],["⛺","Stan"]],"svet Avatar","Strom domova je obrovský strom, v ktorom žije celý klan."],
+    ["Ako sa volá obrovské obydlie, v ktorom býva celý lesný klan?","🌳","Strom domova",[["🌳","Strom duší"],["🏰","Kamenný hrad"]],"svet Avatar","Strom domova je obrovský strom, v ktorom žije celý klan."],
     ["Sú Na'vi vyšší alebo nižší ako ľudia?","📏","Oveľa vyšší",[["🤏","Oveľa nižší"],["👥","Rovnako vysokí"]],"postavy","Dospelý Na'vi meria okolo troch metrov — je teda takmer dvakrát vyšší ako dospelý človek."],
-    ["Ako Na'vi ukazujú, že si niekoho vážia?","👁️","Povedia „Vidím ťa\"",[["🤛","Udrú ho"],["🙄","Otočia sa chrbtom"]],"hodnoty","„Vidím ťa\" znamená u Na'vi, že vidím tvoje skutočné vnútro."],
+    ["Ako Na'vi ukazujú, že si niekoho vážia?","👁️","Povedia „Vidím ťa\u201c",[["🤛","Udrú ho"],["🙄","Otočia sa chrbtom"]],"hodnoty","„Vidím ťa\u201c znamená u Na'vi, že vidím tvoje skutočné vnútro."],
     ["Čo robia Na'vi, keď ulovia zviera na jedlo?","🙏","Poďakujú mu a uctia si ho",[["🎉","Oslavujú a smejú sa"],["🗑️","Nechajú ho ležať"]],"hodnoty","Na'vi ďakujú zvieraťu za to, že im dalo potravu."],
-    ["Ktoré zvieratá pomáhajú morskému klanu pri love?","🐋","Tulkuny",[["🐕","Psy"],["🐓","Sliepky"]],"klany","Morský klan Metkayina má blízke priateľstvo s tulkunmi."],
-    ["Čo vedia Na'vi z morského klanu lepšie ako lesní Na'vi?","🏊","Plávať a potápať sa",[["✈️","Lietať v rakete"],["🎿","Lyžovať"]],"klany","Morský klan žije pri vode, preto vedia výborne plávať a potápať sa."],
+    ["S ktorými morskými tvormi sa priatelí klan Metkayina?","🐋","S tulkunmi",[["🦈","So žralokmi"],["🦅","S ikranmi"]],"klany","Metkayinovia a tulkuny sú si blízki ako súrodenci."],
+    ["Čo vedia Na'vi z morského klanu lepšie ako lesní Na'vi?","🏊","Plávať a potápať sa",[["🌳","Liezť po stromoch"],["🐎","Jazdiť na pa'li"]],"klany","Morský klan žije pri vode, preto vedia výborne plávať a potápať sa."],
     ["Prečo sú stromy na Pandore pre Na'vi posvätné?","🌿","Sú živé a spájajú celý svet",[["💰","Dajú sa predať"],["🔥","Dobre horia"]],"príroda","Stromy sú pre Na'vi živými bytosťami, cez ktoré prúdi Eywa."],
-    ["Čo sa vznáša vo vzduchu okolo posvätného stromu?","🌱","Malé svietiace semienka",[["🍿","Popcorn"],["🧊","Kúsky ľadu"]],"príroda","Okolo posvätného stromu sa vznášajú jemné svietiace semienka."],
+    ["Čo sa vznáša vo vzduchu okolo posvätného stromu?","🌱","Malé svietiace semienka",[["❄️","Snehové vločky"],["🔥","Horiace iskry"]],"príroda","Okolo posvätného stromu sa vznášajú jemné svietiace semienka."],
     ["Čo je pre Na'vi najdôležitejšie zo všetkého?","👨‍👩‍👧‍👦","Rodina a klan",[["💎","Drahé kamene"],["🏆","Vyhrávať súťaže"]],"hodnoty","Pre Na'vi je rodina a súdržnosť klanu to najcennejšie."],
-    ["Čo sa deti Na'vi učia od malička?","🏹","Loviť, plávať a chrániť prírodu",[["💻","Programovať"],["🚗","Šoférovať"]],"postavy","Malí Na'vi sa učia žiť v súlade s prírodou Pandory."],
+    ["Čo sa deti Na'vi učia od malička?","🏹","Loviť, plávať a chrániť prírodu",[["🏙️","Stavať mestá"],["⛏️","Kopať vzácne kamene"]],"postavy","Malí Na'vi sa učia žiť v súlade s prírodou Pandory."],
 
     // ═══ DOPLNENÉ OTÁZKY — banka Avatara bola najmenšia zo všetkých (50 otázok
     //     na 7 miest v kvíze), takže sa opakovala už po pár hraniach. ═══
@@ -1173,14 +1214,14 @@ function buildAvatarQuestions(){
     ["Ako sa volá mama Neytiri, duchovná vodkyňa lesného klanu?","🔮","Mo'at",[["🔬","Grace"],["🌊","Ronal"]],"postavy","Mo'at je mama Neytiri a duchovná vodkyňa klanu.","výzva"],
     ["Ako sa volá vedkyňa, ktorá učila Jakea o Pandore?","🔬","Grace",[["🌊","Ronal"],["🔮","Mo'at"]],"postavy","Grace Augustine je vedkyňa, ktorá skúmala Pandoru a učila Jakea.","stredná"],
     ["Ako sa volá lesný klan, v ktorom vyrastala Neytiri?","🌲","Omatikaya",[["🌊","Metkayina"],["👨‍👩‍👧‍👦","Sullyovci"]],"klany","Neytiri pochádza z lesného klanu Omatikaya.","výzva"],
-    ["Čo si musia ľudia nasadiť, keď idú von na Pandore?","😷","Masku na dýchanie",[["🕶️","Slnečné okuliare"],["🧤","Rukavice"]],"svet Avatar","Bez dýchacej masky by človek na Pandore nevydržal ani minútu.","stredná"],
+    ["Čo si musia ľudia nasadiť, keď idú von na Pandore?","😷","Masku na dýchanie",[["🕶️","Slnečné okuliare"],["🧤","Rukavice"]],"svet Avatar","Vzduch na Pandore ľuďom škodí, preto vonku nosia dýchaciu masku.","stredná"],
     ["Čo majú Na'vi navyše oproti ľuďom okrem modrej kože?","🐒","Dlhý chvost",[["🕊️","Krídla"],["🐟","Plutvy"]],"postavy","Na'vi majú dlhý pohyblivý chvost, ktorý im pomáha udržať rovnováhu.","ľahšia"],
     ["Aké uši majú Na'vi?","👂","Špicaté a pohyblivé",[["⭕","Okrúhle ako ľudské"],["🚫","Nemajú žiadne"]],"postavy","Uši Na'vi sú špicaté a vedia sa natáčať za zvukom.","ľahšia"],
     ["Prečo je Na'vi v noci trochu vidno aj bez svetla?","✨","Na koži majú svietiace bodky",[["🎨","Namaľovali si ich"],["🔦","Nosia baterku"]],"postavy","Na'vi majú na koži prirodzené svietiace bodky, podobne ako svetlušky.","stredná"],
     ["Kam chodia Na'vi hovoriť s Eywou?","🌳","K Stromu duší",[["🏡","Do Stromu domova"],["🌰","K obyčajnému dubu"]],"svet Avatar","Pri Strome duší sa Na'vi spájajú s Eywou a s tými, čo tu boli pred nimi.","výzva"],
     ["Okolo čoho obieha Pandora?","🪐","Okolo veľkej plynnej planéty",[["🌍","Okolo Zeme"],["🌕","Okolo Mesiaca"]],"svet Avatar","Pandora nie je planéta, ale mesiac — obieha okolo obrovskej plynnej planéty.","výzva"],
     ["Ako dlho letia ľudia zo Zeme na Pandoru?","🛌","Veľa rokov — cestou spia",[["⏰","Jednu hodinu"],["📅","Jeden deň"]],"svet Avatar","Cesta trvá roky, preto ľudia väčšinu letu prespia v špeciálnych lôžkach.","výzva"],
-    ["Čím sa tulkuny dorozumievajú medzi sebou?","🎵","Spevom a zvukmi vo vode",[["📱","Mobilom"],["✍️","Písaním"]],"tvory","Tulkuny majú vlastný spev a dokonca aj mená, ktorými sa volajú.","stredná"],
+    ["Čím sa tulkuny dorozumievajú medzi sebou?","🎵","Spevom a zvukmi vo vode",[["💡","Svetlom z očí"],["🤐","Vôbec sa nedorozumievajú"]],"tvory","Tulkuny majú vlastný spev a dokonca aj mená, ktorými sa volajú.","stredná"],
     ["Čo je tulkun pre morský klan?","💙","Brat alebo sestra",[["🍽️","Iba jedlo"],["🚤","Iba dopravný prostriedok"]],"klany","Metkayinovia považujú tulkunov za svojich duchovných súrodencov.","výzva"],
     ["Čo sa stane, keď Na'vi vytvorí puto s ikranom?","🤝","Zostanú spolu na celý život",[["👋","Ikran hneď odletí"],["😐","Nestane sa nič"]],"tvory","Ikran si vyberie jazdca iba raz za život — a zostanú si verní.","stredná"],
     ["Kto je Spider v skutočnosti?","🕷️","Ľudský chlapec narodený na Pandore",[["🔵","Malý Na'vi"],["🤖","Robot"]],"postavy","Spider je človek, ktorý vyrastal medzi Na'vi a Pandoru pozná ako svoj domov.","stredná"],
@@ -1193,6 +1234,10 @@ function buildAvatarQuestions(){
     ["Ako sa Na'vi správajú k deťom v klane?","🤗","Starajú sa o ne všetci spolu",[["🚪","Nechajú ich samé"],["😐","Nevšímajú si ich"]],"hodnoty","Deti sú v klane najcennejšie — chránia ich všetci dospelí.","výzva"],
     ["Čo je pre Na'vi Eywa?","🌍","Život, ktorý spája všetko na Pandore",[["👸","Kráľovná v paláci"],["🗿","Kamenná socha"]],"svet Avatar","Eywa nie je socha ani postava — je to sila, ktorá prepája všetko živé.","výzva"],
     ["Prečo je Neytiri na začiatku na Jakea prísna?","🤨","Nevie, či mu môže veriť",[["😴","Je unavená"],["🍽️","Je hladná"]],"film","Jake je pre klan cudzinec, dôveru si musí najprv zaslúžiť.","stredná"],
+    // Tretí film — klan popola je na pozadí appky, ale v otázkach chýbal.
+    ["Ako sa volá vodkyňa ohnivého klanu popola?","🔥","Varang",[["🔮","Ronal"],["💙","Neytiri"]],"klany","Varang vedie klan popola. Ronal patrí k morskému klanu a Neytiri k lesnému.","výzva"],
+    ["Čo zničilo domov klanu popola?","🌋","Výbuch sopky",[["🌊","Veľká vlna"],["❄️","Snehová búrka"]],"klany","Ich dedinu aj strom domova zničila sopka. Odvtedy žijú v krajine plnej popola.","výzva"],
+    ["Komu prestal klan popola veriť, keď prišiel o domov?","🌳","Eywe",[["🐋","Tulkunom"],["☀️","Slnku"]],"klany","Hnevali sa, že ich Eywa pred sopkou neochránila, a otočili sa k nej chrbtom.","výzva"],
   ];
   // Bez umelých variantov ("Spomeň si na film." atď.) — každý fakt je samostatná otázka.
   // Voliteľný siedmy prvok určuje náročnosť napevno, keď sa líši od zvyšku okruhu.
@@ -1241,9 +1286,9 @@ function assignDifficulty(q){
     // matematika si drží vlastnú logiku podľa veľkosti čísel,
     // najväčšie príklady posunieme na "výzvu"
     const res=q.mathQ?q.mathQ.res:null;
-    if(res!==null&&res>15)return "výzva";
-    if(q.skill==="číselný rad"||q.skill==="chýbajúce číslo"||q.skill==="hodiny")return "výzva";
-    if(q.skill==="dvojnásobky"||q.skill==="peniaze")return "stredná";
+    // (len sčítanie — pri odčítaní by „výzvou" bolo aj 20 − 1)
+    if(res!==null&&q.skill==="sčítanie"&&res>15)return "výzva";
+    if(q.skill==="chýbajúce číslo")return "výzva";
     return q.diff||"stredná";
   }
   if(DIFF_EASY_HINTS.some(h=>q.q.startsWith(h)))return "ľahšia";
@@ -1273,15 +1318,23 @@ function takeBalanced(pool,count){
   const targets=pomeryNarocnosti(count);
   let picked=[];
   // vazenyShuffle uprednostní okruhy, ktoré dieťaťu dlhodobo nejdú
-  Object.keys(targets).forEach(k=>picked.push(...vazenyShuffle(groups[k]).slice(0,targets[k])));
-  if(picked.length<count){
-    const rest=vazenyShuffle(pool.filter(q=>!picked.includes(q)));
-    picked.push(...rest.slice(0,count-picked.length));
-  }
+  // Z jedného okruhu najviac štvrtina skupiny (aspoň dve). Sčítaní je v banke
+  // toľko, že bez stropu tvorili aj polovicu matematiky v jednom kvíze.
+  const strop=Math.max(2,Math.ceil(count/4)), pocty={};
+  const ber=(zoznam,kolko)=>{
+    for(const q of zoznam){
+      if(kolko<=0)break;
+      if((pocty[q.skill]||0)>=strop||picked.includes(q))continue;
+      pocty[q.skill]=(pocty[q.skill]||0)+1;picked.push(q);kolko--;
+    }
+  };
+  Object.keys(targets).forEach(k=>ber(vazenyShuffle(groups[k]),targets[k]));
+  if(picked.length<count)ber(vazenyShuffle(pool),count-picked.length);
+  if(picked.length<count)picked.push(...vazenyShuffle(pool.filter(q=>!picked.includes(q))).slice(0,count-picked.length));
   return picked.slice(0,count);
 }
 function takeGeneral(count){
-  const safety=shuffle(poolBySkill("gen","bezpečnosť")).slice(0,2);
+  const safety=vazenyShuffle(poolBySkill("gen","bezpečnosť")).slice(0,2);
   const restPool=QUESTIONS.filter(q=>q.cat==="gen"&&q.skill!=="bezpečnosť"&&!safety.includes(q));
   return [...safety,...takeBalanced(restPool,count-safety.length)].slice(0,count);
 }
@@ -1359,12 +1412,13 @@ let cachedVoice=null, cachedVoiceCount=0, voicesPromise=null;
 // otázky, takže po stlačení „Začíname" svietilo aj poldruha sekundy prázdne
 // „Načítavam…". Teraz sa otázka ukáže hneď a čaká len samotné čítanie nahlas.
 function primeVoices(cb){
+  if(!MA_HLAS)return Promise.resolve();
   if(!voicesPromise){
     voicesPromise=new Promise(res=>{
       if(speechSynthesis.getVoices().length){res();return;}
       const t=setTimeout(res,1500);
       speechSynthesis.onvoiceschanged=()=>{clearTimeout(t);speechSynthesis.onvoiceschanged=null;res();};
-    }).then(()=>{cachedVoice=null;});
+    }).then(()=>{cachedVoice=null;cachedVoiceCount=0;});
   }
   if(cb)voicesPromise.then(cb);
   return voicesPromise;
@@ -1372,7 +1426,7 @@ function primeVoices(cb){
 function bestVoice(){
   const voices=speechSynthesis.getVoices();
   if(!voices.length)return null;
-  if(cachedVoice&&cachedVoiceCount===voices.length)return cachedVoice;
+  if(cachedVoiceCount===voices.length)return cachedVoice;
   const scoreVoice=v=>{
     const name=v.name.toLowerCase(), lang=v.lang.toLowerCase();
     let score=0;
@@ -1388,6 +1442,9 @@ function bestVoice(){
     return score;
   };
   cachedVoice=[...voices].sort((a,b)=>scoreVoice(b)-scoreVoice(a))[0];
+  // Anglický hlas číta slovenčinu nezrozumiteľne. Keď slovenský ani český nie je
+  // v zozname, necháme výber na zariadení podľa jazyka sk-SK.
+  if(cachedVoice&&scoreVoice(cachedVoice)<82)cachedVoice=null;
   cachedVoiceCount=voices.length;
   return cachedVoice;
 }
@@ -1403,8 +1460,8 @@ const CISLOVKY=["nula","jeden","dva","tri","štyri","päť","šesť","sedem","os
   "jedenásť","dvanásť","trinásť","štrnásť","pätnásť","šestnásť","sedemnásť","osemnásť","devätnásť","dvadsať"];
 // Jednotka a dvojka sa skloňujú podľa rodu slova, ktoré nasleduje:
 // „jedno jabĺčko", ale „jedna hodina"; „dve eurá", ale „dva dni".
-const ROD_STREDNY=/^(jab[lĺ]čk|eur|kock|jabl[kč])/i;
-const ROD_ZENSKY=/^(hodin|minút|sekund|možnost|strán|ruk)/i;
+const ROD_STREDNY=/^(jab[lĺ]čk|eur|jabl[kč])/i;
+const ROD_ZENSKY=/^(hodin|minút|sekund|možnost|strán|stran|ruk|kock|noh|červen|zelen)/i;
 const DESIATKY={20:"dvadsať",30:"tridsať",40:"štyridsať",50:"päťdesiat",
   60:"šesťdesiat",70:"sedemdesiat",80:"osemdesiat",90:"deväťdesiat",100:"sto"};
 function cisloSlovom(n,dalsie){
@@ -1440,42 +1497,100 @@ function cleanSpeechText(txt){
     .replace(/Na'vi/g,"Návi")
     .replace(/Jake Sully/g,"Džejk Sali")
     .replace(/Jake/g,"Džejk")
-    .replace(/Eywa/g,"Ejva")
+    .replace(/Eyw/g,"Ejv")
     .replace(/Metkayina/g,"Metkajina")
     .replace(/Omatikaya/g,"Omatikaja")
     .replace(/Neytiri/g,"Nejtiri")
     .replace(/Payakan/g,"Pajakan")
     .replace(/Tonowari/g,"Tonovari")
     .replace(/Neteyam/g,"Netejam")
+    .replace(/Spider/g,"Spajder")
+    .replace(/Grace Augustine/g,"Grejs Ogastín")
+    .replace(/Grace/g,"Grejs")
+    .replace(/tsahik/g,"cahik")
     .replace(/Lo'ak/g,"Loak")
     .replace(/Mo'at/g,"Moat")
     .replace(/Pa'li/g,"Pali")
+    .replace(/pa'li/g,"pali")
     .replace(/Tsaheylu/g,"Cahejlu")
     // ⚠️ TOTO JE OPRAVA „KU": dvojbodka sa v slovenčine číta ako pomer,
     // takže „Možnosť 1: 8 jabĺčok" hlas prečítal „jedna KU osem jabĺčok".
     .replace(/\s*:\s*/g,", ")
     .replace(/\s*=\s*/g," rovná sa ")
     .replace(/\+/g," plus ")
-    .replace(/−|–|-/g," mínus ")
+    // Mínus je len medzi číslami. Spojovník v „M-A-M-A" hlas čítal „M mínus A".
+    .replace(/(\d)\s*[−–-]\s*(?=\d)/g,"$1 mínus ")
+    .replace(/(\p{L})-(?=\p{L})/gu,"$1, ")
+    // Slová písané veľkými („NEPATRÍ") niektoré hlasy hláskujú po písmenách.
+    .replace(/\p{Lu}{2,}/gu,m=>m.toLowerCase())
     .replace(/\s+/g," ")
     .trim()
     .replace(/^(,|\.)+\s*/,"");
 }
 function speechText(txt){return cislaNaSlova(cleanSpeechText(txt));}
+/* OBRAZOVKA NEZHASNE UPROSTRED OTÁZKY.
+   Telefón nastavený na spánok po 15 sekundách zhasol, kým dieťa rozmýšľalo —
+   a s ním skončilo aj čítanie a mikrofón. Appka preto drží obrazovku zapnutú
+   ešte minútu od poslednej činnosti (dotyk, čítanie, hlasová odpoveď). Potom ju
+   pustí a telefón zhasne podľa vlastného nastavenia, aby sa nevybila batéria.
+   Kde to prehliadač nevie alebo odmietne (šetrič batérie), nič sa nedeje. */
+const OBRAZOVKA_MS=60000;
+let zamokObrazovky=null,zamokCaka=false,obrazovkaTimer=0;
+async function drzObrazovku(){
+  if(!("wakeLock" in navigator)||document.hidden)return;
+  clearTimeout(obrazovkaTimer);
+  obrazovkaTimer=setTimeout(pustiObrazovku,OBRAZOVKA_MS);
+  if(zamokObrazovky||zamokCaka)return;
+  zamokCaka=true;
+  try{
+    const z=await navigator.wakeLock.request("screen");
+    zamokObrazovky=z;
+    // systém ho sám zruší, keď appka odíde na pozadie
+    z.addEventListener("release",()=>{if(zamokObrazovky===z)zamokObrazovky=null;});
+  }catch(e){}
+  zamokCaka=false;
+}
+function pustiObrazovku(){
+  const z=zamokObrazovky;zamokObrazovky=null;
+  if(z)z.release().catch(()=>{});
+}
+["pointerdown","keydown"].forEach(u=>document.addEventListener(u,drzObrazovku,{passive:true}));
+
+let aktualnyPrejav=null;   // držíme odkaz, inak ho prehliadač môže zahodiť aj s onend
 function spk(txt,cb){
-  if(!audioOn){if(cb)cb();return;}
-  speechSynthesis.cancel();
-  const cfg=voiceConfig();
-  const u=new SpeechSynthesisUtterance(speechText(txt));
-  u.rate=cfg.rate;u.pitch=cfg.pitch;u.volume=1;
-  const v=bestVoice();if(v){u.voice=v;u.lang=v.lang;}else u.lang="sk-SK";
-  let hotovo=false;
-  const koniec=()=>{if(hotovo)return;hotovo=true;cb&&cb();};
-  u.onend=koniec;u.onerror=koniec;
+  if(!audioOn||!MA_HLAS){if(cb)cb();return;}
   // Čítanie nahlas nesmie nikdy zhodiť zvyšok hry. Keď hlasový engine
   // zlyhá (stáva sa to na niektorých zariadeniach), pokračujeme ďalej
   // bez zvuku — inak by sa neobjavilo ani tlačidlo „Ďalej".
-  try{ speechSynthesis.speak(u); }catch(e){ koniec(); }
+  let hotovo=false,straz=0;
+  const koniec=()=>{if(hotovo)return;hotovo=true;clearInterval(straz);drzObrazovku();cb&&cb();};
+  try{
+    drzObrazovku();
+    speechSynthesis.cancel();
+    const cfg=voiceConfig(),text=speechText(txt);
+    const u=aktualnyPrejav=new SpeechSynthesisUtterance(text);
+    u.rate=cfg.rate;u.pitch=cfg.pitch;u.volume=1;
+    const v=bestVoice();if(v){u.voice=v;u.lang=v.lang;}else u.lang="sk-SK";
+    u.onend=koniec;u.onerror=koniec;
+    // Stráž: Chrome občas koniec čítania vôbec neohlási. Otázka potom navždy
+    // ostala na „Počkaj…". Po dvoch sekundách ticha pokračujeme sami.
+    const zaciatok=Date.now(),strop=6000+text.length*150/cfg.rate;
+    let ticho=0;
+    straz=setInterval(()=>{
+      ticho=(speechSynthesis.speaking||speechSynthesis.pending)?0:ticho+1;
+      if(ticho>=4||Date.now()-zaciatok>strop)koniec();
+    },500);
+    speechSynthesis.speak(u);
+  }catch(e){ koniec(); }
+}
+// Vysvetlenie po odpovedi. Mikrofón sa zapne AŽ PO dočítaní, inak by
+// rozpoznávač počul vlastný hlas appky z reproduktora. Epocha stráži, aby ho
+// nezaplo čítanie, ktoré medzitým niekto prerušil.
+let vysvetlenie="";
+function citajVysvetlenie(){
+  stopRecog();stopSpeech();
+  const mojaEpocha=ttsEpoch;
+  spk(vysvetlenie,()=>{if(mojaEpocha===ttsEpoch)listenForNext();});
 }
 function ms(n){return new Promise(r=>setTimeout(r,n));}
 function setNR(t){document.getElementById("nowRdg").textContent=t;}
@@ -1486,12 +1601,16 @@ function setVoiceReady(ready,msg){
   b.disabled=!ready;
   b.classList.toggle("off",!ready);
   if(!recogOn)b.textContent=ready?"🎤 Odpovedz":"🎤 Počkaj…";
+  if(msg&&ready&&!MA_MIC)msg="👉 Klikni na správnu odpoveď.";
   if(msg)document.getElementById("voiceStat").textContent=msg;
 }
 const MOZNOSTI_SLOVOM=["jedna","dva","tri","štyri"];
 async function readFull(q,opts){
   currentOptions=opts;
   autoMicPokusy=0;
+  // Počas čítania nesmie mikrofón počúvať. Po „Znova" počul z reproduktora
+  // „možnosť jedna" a sám ju vybral ako odpoveď.
+  stopRecog();
   if(!audioOn){setVoiceReady(true,"🎤 Povedz odpoveď alebo číslo možnosti.");spustiAutoMic();return;}
   setVoiceReady(false,"🎧 Najprv si vypočuj otázku a odpovede.");
   // Toto čítanie je odteraz „to platné". Ak medzitým začne ďalšie
@@ -1525,24 +1644,53 @@ async function readFull(q,opts){
   setVoiceReady(true,"🎤 Počúvam — povedz odpoveď alebo napríklad „možnosť jedna“.");
   spustiAutoMic();                   // mikrofón sa zapne sám, netreba klikať
 }
+function ulozNastavenia(){
+  try{localStorage.setItem(NASTAV_KEY,JSON.stringify({spd,voiceMode,audioOn}));}catch(e){}
+}
+// Tempo a hlas si appka pamätá — predtým ich bolo treba nastaviť pri každom spustení.
+function nacitajNastavenia(){
+  let d=null;
+  try{d=JSON.parse(localStorage.getItem(NASTAV_KEY)||"null");}catch(e){}
+  if(d&&typeof d==="object"){
+    if([0.82,0.96,1.12].includes(d.spd))spd=d.spd;
+    if(["soft","story","focus"].includes(d.voiceMode))voiceMode=d.voiceMode;
+    if(d.audioOn===false)audioOn=false;
+  }
+  document.querySelectorAll(".speed-row .sp-btn").forEach(b=>b.classList.toggle("active",Number(b.dataset.spd)===spd));
+  document.querySelectorAll(".voice-mode-row:not(.mic-mode-row) .sp-btn").forEach(b=>b.classList.toggle("active",b.dataset.mode===voiceMode));
+  ukazAudioBtn();
+}
+function ukazAudioBtn(){
+  const b=document.getElementById("audioBtn");
+  b.textContent=audioOn?"🔊 Hlas: ZAP":"🔇 Hlas: VYP";
+  b.classList.toggle("off",!audioOn);
+  if(!MA_HLAS){b.textContent="🔇 Bez hlasu";b.disabled=true;}
+}
 function toggleAudio(){
-  audioOn=!audioOn;const b=document.getElementById("audioBtn");
-  if(audioOn){b.textContent="🔊 Hlas: ZAP";b.classList.remove("off");}
-  else{b.textContent="🔇 Hlas: VYP";b.classList.add("off");stopSpeech();setNR("");if(!answered)setVoiceReady(true,"🎤 Hlas čítania je vypnutý. Môžeš odpovedať hlasom.");}
+  if(!MA_HLAS)return;
+  audioOn=!audioOn;ukazAudioBtn();ulozNastavenia();
+  if(!quizRunning){if(!audioOn)stopSpeech();return;}
+  if(audioOn){if(!answered)doRepeat();return;}   // po zapnutí otázku hneď prečítaj
+  stopSpeech();setNR("");
+  if(answered)listenForNext();
+  else{setVoiceReady(true,"🎤 Hlas čítania je vypnutý. Môžeš odpovedať hlasom.");spustiAutoMic();}
 }
 function doRepeat(){
-  if(answered||!quizRunning)return;
+  if(!quizRunning)return;
   if(!questions.length||!questions[cur])return;   // kvíz sa ešte načítava
+  if(answered){citajVysvetlenie();return;}        // po odpovedi zopakuj vysvetlenie
   stopSpeech();
   // POZOR: možnosti sa berú z currentOptions, nie z HTML. Keby sa skladali
   // z HTML, stratil by sa príznak `correct` a správna hlasová odpoveď
   // po stlačení „Znova" by sa vyhodnotila ako nesprávna.
   readFull(questions[cur],currentOptions);
 }
-function setSpd(r,el){spd=r;document.querySelectorAll(".speed-row .sp-btn").forEach(b=>b.classList.remove("active"));el.classList.add("active");}
+function setSpd(r,el){spd=r;document.querySelectorAll(".speed-row .sp-btn").forEach(b=>b.classList.remove("active"));el.classList.add("active");ulozNastavenia();}
 function setVoiceMode(mode,el){
-  voiceMode=mode;
-  document.querySelectorAll(".voice-mode-row .sp-btn").forEach(b=>b.classList.remove("active"));
+  voiceMode=mode;ulozNastavenia();
+  // riadok mikrofónu má tú istú triedu, preto ho treba vynechať — inak zmena
+  // hlasu zhasla aj vyznačenie zvoleného režimu mikrofónu
+  document.querySelectorAll(".voice-mode-row:not(.mic-mode-row) .sp-btn").forEach(b=>b.classList.remove("active"));
   el.classList.add("active");
   if(!answered&&quizRunning){
     stopSpeech();setNR("");
@@ -1550,59 +1698,97 @@ function setVoiceMode(mode,el){
   }
 }
 
+/* POČÚVANIE.
+   Skutočný prehliadač po stop()/abort() ešte pošle onend. Predtým sa z každého
+   onend počúvanie znova zaplo, takže mikrofón sa nedal vypnúť, bežal počas
+   čítania vysvetlenia aj na koncovej obrazovke. Preto rozlišujeme:
+     recogOn   — chceme počúvať (stopRecog ho zhodí)
+     recogBezi — rozpoznávač ešte fyzicky beží
+   Sám sa znova zapne len vtedy, keď počúvanie skončilo samo od seba. */
 function setupRecog(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
   const r=new SR();r.lang="sk-SK";r.continuous=false;r.interimResults=false;
+  const vs=()=>document.getElementById("voiceStat");
   r.onresult=e=>{
+    if(r!==recog||!recogOn||recogCaka)return;       // oneskorený výsledok zrušeného počúvania
+    drzObrazovku();
     const txt=e.results[0][0].transcript.toLowerCase().trim();
-    document.getElementById("voiceStat").textContent=`🎤 Počul som: „${txt}\u201c`;
+    vs().textContent=`🎤 Počula som: „${txt}\u201c`;
     if(answered){
       // otázka je zodpovedaná — čakáme na povel na ďalšiu
-      stopRecog();
-      if(isNextCommand(txt)){ stopSpeech(); nextQ(); }
-      else { document.getElementById("voiceStat").textContent='😕 Povedz „ďalej\u201c, ak chceš pokračovať.'; }
+      if(isNextCommand(txt)){ stopRecog(); stopSpeech(); nextQ(); }
+      else vs().textContent='😕 Povedz „ďalej\u201c, ak chceš pokračovať.';
       return;
     }
     matchVoiceAnswer(txt);
-    stopRecog();
   };
   r.onerror=e=>{
-    const vs=document.getElementById("voiceStat");
-    const zakazany=e&&(e.error==="not-allowed"||e.error==="service-not-allowed");
-    if(zakazany){
+    if(r!==recog||!recogOn||recogCaka)return;
+    const chyba=e&&e.error;
+    if(chyba==="not-allowed"||chyba==="service-not-allowed"){
       // Bez povolenia mikrofónu sa už nesnažíme zapínať ho sám pri každej
       // otázke — dieťa by pri každej otázke videlo tú istú chybu.
       micPovoleny=false;
-      if(vs)vs.textContent="🎤 Mikrofón nie je povolený — klikni na odpoveď.";
-    }else if(vs){
-      if(answered)vs.textContent="👉 Klikni na „Ďalej →“ alebo povedz „ďalej“.";
-      else if(e&&e.error==="no-speech")vs.textContent="🎤 Nič som nepočula — povedz to ešte raz alebo klikni.";
-      else vs.textContent="😕 Nerozumela som, skús znova.";
-    }
-    stopRecog();
-    if(!answered)setVoiceReady(true);
+      vs().textContent=answered?"👉 Klikni na „Ďalej →“.":"🎤 Mikrofón nie je povolený — klikni na odpoveď.";
+    }else if(answered)vs().textContent="👉 Klikni na „Ďalej →“ alebo povedz „ďalej“.";
+    else if(chyba==="no-speech")vs().textContent="🎤 Nič som nepočula — povedz to ešte raz alebo klikni.";
+    else if(chyba==="network")vs().textContent="📶 Bez internetu hlas nerozpoznám — klikni na odpoveď.";
+    else vs().textContent="😕 Nerozumela som, skús znova.";
   };
   r.onend=()=>{
-    const bolaZodpovedana=answered;
-    stopRecog();
-    if(!answered){
-      setVoiceReady(true);
-      // Mikrofón sa po chvíli ticha sám vypne. Kým dieťa neodpovedalo,
-      // ešte raz ho zapneme — do limitu, ktorý drží spustiAutoMic().
-      setTimeout(()=>{if(!answered&&!recogOn&&!speaking)spustiAutoMic();},600);
-      return;
-    }
-    // ešte stále čakáme na „ďalej“ — obnov počúvanie (s malou pauzou)
-    if(bolaZodpovedana)setTimeout(()=>{if(answered&&!recogOn)listenForNext();},400);
+    if(r!==recog)return;                 // vymenený rozpoznávač
+    recogBezi=false;
+    if(recogCaka){recogCaka=false;if(recogOn)rozbehniRecog();return;}
+    if(!recogOn)return;                  // vypli sme ho zámerne
+    recogOn=false;ukazMicBtn();
+    const otazka=cur,zodpovedana=answered;
+    if(!answered)setVoiceReady(true);
+    // Mikrofón sa po chvíli ticha sám vypne, preto ho ešte zapneme — do limitu,
+    // ktorý držia spustiAutoMic() a listenForNext().
+    setTimeout(()=>{
+      if(recogOn||speaking||cur!==otazka||answered!==zodpovedana)return;
+      if(answered)listenForNext();else spustiAutoMic();
+    },1500);
   };
   return r;
+}
+function rozbehniRecog(){
+  try{recog.start();recogBezi=true;return true;}
+  catch(e){recogOn=false;ukazMicBtn();return false;}
+}
+// Zapne počúvanie; ak predchádzajúce ešte dobieha, počká na jeho koniec.
+function zapniRecog(){
+  if(!recog)recog=setupRecog();
+  if(!recog)return false;
+  recogOn=true;ukazMicBtn();
+  if(recogBezi){
+    recogCaka=true;
+    // Poistka: ak prehliadač koniec starého počúvania vôbec neohlási, vezmeme
+    // nový rozpoznávač. Inak by tlačidlo navždy svietilo „Počúvam…" naprázdno.
+    const stary=recog;
+    setTimeout(()=>{
+      if(!recogCaka||recog!==stary)return;
+      recogCaka=false;recogBezi=false;recog=setupRecog();
+      if(recogOn)rozbehniRecog();
+    },1500);
+    return true;
+  }
+  return rozbehniRecog();
+}
+function ukazMicBtn(){
+  const b=document.getElementById("voiceBtn");
+  if(!b)return;
+  b.classList.toggle("listening",recogOn);
+  if(recogOn||answered){b.disabled=false;b.classList.remove("off");}
+  if(answered)b.textContent=recogOn?"🔴 Povedz „ďalej\u201c":"🎤 Povedz „ďalej\u201c";
+  else b.textContent=recogOn?"🔴 Počúvam…":(voiceReady?"🎤 Odpovedz":"🎤 Počkaj…");
 }
 /* Mikrofón sa zapína sám, keď hlas dočíta možnosti. Predtým musel rodič
    alebo dieťa najprv kliknúť na „Odpovedz" — pri kvíze, ktorý má byť
    ovládaný hlasom, to bol krok navyše. Tlačidlo zostáva ako ručná
    možnosť (a ako spôsob, ako počúvanie zastaviť). */
 function spustiAutoMic(){
-  if(!autoMic||!micPovoleny)return;
+  if(!MA_MIC||!autoMic||!micPovoleny||document.hidden)return;
   if(!quizRunning||answered||recogOn||speaking)return;
   if(autoMicPokusy>=2){                 // dva prázdne pokusy stačia
     setVoiceReady(true,"🎤 Stlač Odpovedz, keď chceš odpovedať hlasom.");
@@ -1613,38 +1799,34 @@ function spustiAutoMic(){
 }
 // Spoločné spustenie rozpoznávania — z tlačidla aj automaticky.
 function spustiRozpoznavanie(automaticky){
-  if(!recog)recog=setupRecog();
-  if(!recog){
-    if(!automaticky)document.getElementById("voiceStat").textContent="😕 Hlasové zadávanie nie je dostupné v tomto prehliadači.";
-    return false;
-  }
+  if(!MA_MIC)return false;
   if(recogOn)return true;
-  recogOn=true;
-  const b=document.getElementById("voiceBtn");
-  if(b){b.disabled=false;b.classList.remove("off");b.classList.add("listening");b.textContent="🔴 Počúvam…";}
   document.getElementById("voiceStat").textContent=automaticky
     ? "🎤 Počúvam — povedz odpoveď alebo číslo možnosti."
     : "🎤 Hovor odpoveď…";
-  try{recog.start();}catch(e){stopRecog();return false;}
-  return true;
+  return zapniRecog();
 }
 function setAutoMic(zap,el){
   autoMic=zap;
   localStorage.setItem("avatarQuizAutoMic",zap?"1":"0");
   document.querySelectorAll(".mic-mode-row .sp-btn").forEach(b=>b.classList.remove("active"));
   if(el)el.classList.add("active");
-  if(!zap&&recogOn&&!answered)stopRecog();
+  if(!zap&&recogOn)stopRecog();
   if(zap&&!answered&&quizRunning&&!speaking&&voiceReady){autoMicPokusy=0;spustiAutoMic();}
 }
 function toggleCfg(){
   const w=document.getElementById("cfgWrap");
   const b=document.getElementById("cfgBtn");
   const otvorene=w.classList.toggle("open");
-  b.textContent=otvorene?"⚙️ Skryť nastavenia":"⚙️ Nastavenia";
+  b.textContent=otvorene?"⚙️ Skryť":"⚙️";
 }
 function toggleVoiceInput(){
   if(!quizRunning)return;
-  if(answered){ if(recogOn)stopRecog(); else listenForNext(); return; }
+  if(answered){
+    if(recogOn){stopRecog();return;}
+    stopSpeech();micPovoleny=true;dalejPokusy=0;listenForNext(true);
+    return;
+  }
   if(recogOn){stopRecog();return;}   // druhé stlačenie počúvanie zastaví
   if(speaking||!voiceReady){document.getElementById("voiceStat").textContent="🎧 Počkaj, kým dočítam otázku a odpovede.";return;}
   micPovoleny=true;                  // stlačenie tlačidla = nový pokus aj po zamietnutí
@@ -1652,14 +1834,11 @@ function toggleVoiceInput(){
   spustiRozpoznavanie(false);
 }
 function stopRecog(){
-  recogOn=false;
-  const b=document.getElementById("voiceBtn");
-  if(b){
-    b.classList.remove("listening");
-    if(answered){ b.disabled=false; b.classList.remove("off"); b.textContent="🎤 Povedz „ďalej\u201c"; }
-    else b.textContent=voiceReady?"🎤 Odpovedz":"🎤 Počkaj…";
-  }
-  try{recog&&recog.stop();}catch(e){}
+  recogOn=false;recogCaka=false;
+  ukazMicBtn();
+  // abort(), nie stop(): stop() ešte pošle výsledok toho, čo stihol počuť,
+  // a ten by sa zapísal ako odpoveď na nasledujúcu otázku.
+  if(recogBezi){try{recog.abort();}catch(e){}}
 }
 // Porovnávanie hlasu sa už NEOPIERA o cleanSpeechText. Tie prepisy slúžia
 // na ČÍTANIE nahlas a sú citlivé na veľkosť písmen, takže text odpovede
@@ -1668,9 +1847,10 @@ function stopRecog(){
 // Tu preto zjednocujeme obe podoby mien na jeden tvar.
 const VYSLOVNOST_NORM=[
   [/jake sully/g,"dzejk sali"],[/jake/g,"dzejk"],
-  [/neytiri/g,"nejtiri"],[/eywa/g,"ejva"],
+  [/neytiri/g,"nejtiri"],[/eyw/g,"ejv"],
   [/metkayina/g,"metkajina"],[/omatikaya/g,"omatikaja"],
   [/payakan/g,"pajakan"],[/tonowari/g,"tonovari"],
+  [/spider/g,"spajder"],[/grace/g,"grejs"],
   [/neteyam/g,"netejam"],[/tsaheylu/g,"cahejlu"],
   [/navi/g,"navi"]
 ];
@@ -1700,18 +1880,18 @@ function isNextCommand(spoken){
   return NEXT_WORDS.some(w=>s===w||s.split(" ").includes(w)||s.includes(w));
 }
 // Spustí počúvanie na príkaz "ďalej" po zodpovedaní otázky.
-function listenForNext(){
-  if(!answered)return;
-  if(!recog)recog=setupRecog();
-  if(!recog)return;                       // prehliadač to nepodporuje
-  if(recogOn)return;                      // už počúvame
-  recogOn=true;
-  const b=document.getElementById("voiceBtn");
-  if(b){b.disabled=false;b.classList.remove("off");b.classList.add("listening");
-        b.textContent="🔴 Povedz „ďalej\u201c";}
+function listenForNext(rucne){
+  if(!answered||!quizRunning||document.hidden||recogOn)return;
   const vs=document.getElementById("voiceStat");
-  if(vs)vs.textContent="🎤 Povedz „ďalej\u201c a pokračujeme.";
-  try{recog.start();}catch(e){recogOn=false;}
+  // Sám sa zapne len v automatickom režime a najviac štyrikrát. Predtým sa
+  // zapínal donekonečna, aj keď ho rodič vypol alebo prehliadač zakázal.
+  if(!MA_MIC||(!rucne&&(!autoMic||!micPovoleny||dalejPokusy>=4))){
+    ukazMicBtn();
+    if(vs)vs.textContent="👉 Klikni na „Ďalej →“.";
+    return;
+  }
+  dalejPokusy++;
+  if(zapniRecog()&&vs)vs.textContent="🎤 Povedz „ďalej\u201c a pokračujeme.";
 }
 // `prisne` = odpovede sú čísla (matematika, eurá, hodiny). Vtedy „tri" znamená
 // číslo tri, NIE tretiu možnosť — inak by dieťa pri príklade 1+2 povedalo
@@ -1739,13 +1919,14 @@ function spokenOptionIndex(spoken,prisne){
 const SLOVAK_NUMBER_WORDS={
   "nula":0,"jeden":1,"jedna":1,"jedno":1,"dva":2,"dve":2,"tri":3,"styri":4,
   "pat":5,"sest":6,"sedem":7,"osem":8,"devat":9,"desat":10,
-  "jedenast":11,"dvanast":12,"trinast":13,"strnast":14,"pytnast":15,"pytnast":15,
-  "patnast":15,"sestnast":16,"sedemnast":17,"osemnast":18,"devatnast":19,"dvadsat":20
+  "jedenast":11,"dvanast":12,"trinast":13,"strnast":14,"pytnast":15,
+  "patnast":15,"tridsat":30,"styridsat":40,"patdesiat":50,"sestdesiat":60,"sedemdesiat":70,
+  "osemdesiat":80,"devatdesiat":90,"sto":100,"sestnast":16,"sedemnast":17,"osemnast":18,"devatnast":19,"dvadsat":20
 };
 function parseSpokenNumber(spoken){
   const s=normSpeech(spoken);
   // priama číslica v reči (napr. rozpoznávač niekedy vráti "4" namiesto "štyri")
-  const digitMatch=s.match(/\b([0-9]|1[0-9]|20)\b/);
+  const digitMatch=s.match(/\b(\d{1,3})\b/);
   if(digitMatch)return parseInt(digitMatch[1],10);
   const words=s.split(/\s+/);
   for(const w of words){if(SLOVAK_NUMBER_WORDS[w]!==undefined)return SLOVAK_NUMBER_WORDS[w];}
@@ -1762,8 +1943,13 @@ function matchVoiceAnswer(spoken){
     pickAnswer(matched,opt,!!opt.correct,q);
     return true;
   };
-  // Odpovede zložené z čísel (matematika, eurá, hodiny, číselné rady).
-  const ciselne=opts.every(o=>/^\d/.test(String(o.txt)));
+  // Odpovede zložené z čísel (matematika, eurá, hodiny, číselné rady) — aj
+  // vypísané slovom. Pri farbách dúhy „tri" znamená odpoveď Tri, nie tretiu možnosť.
+  const cisloOdpovede=o=>{
+    const prve=normSpeech(o.txt).split(" ")[0];
+    return /^\d+$/.test(prve)?parseInt(prve,10):SLOVAK_NUMBER_WORDS[prve];
+  };
+  const ciselne=opts.every(o=>cisloOdpovede(o)!==undefined);
 
   const podlaPoradia=i=>{
     if(i<0||!btns[i])return false;
@@ -1781,7 +1967,7 @@ function matchVoiceAnswer(spoken){
     const n=parseSpokenNumber(spoken);
     if(n!==null){
       const podlaJablk=opts.find(o=>o.apples===n);
-      const podlaTextu=opts.find(o=>parseInt(String(o.txt),10)===n);
+      const podlaTextu=opts.find(o=>cisloOdpovede(o)===n);
       if(podlaJablk&&vyber(podlaJablk))return;
       if(podlaTextu&&vyber(podlaTextu))return;
     }
@@ -1796,16 +1982,17 @@ function matchVoiceAnswer(spoken){
   // Predtým sa počítal iba POČET zhodných slov, takže spojka „sa" v dlhej
   // nesprávnej odpovedi prebila krátku správnu odpoveď. Teraz sa počíta
   // PODIEL zhodných významových slov a spojky sa ignorujú.
-  let best=null,bestScore=0;
+  let best=null,bestScore=0,remiza=false;
   opts.forEach(o=>{
     const words=[...new Set(normSpeech(o.txt).split(/\s+/))]
       .filter(w=>w.length>2&&!SPOJKY.has(w));
     if(!words.length)return;
     const sc=words.filter(w=>spokenNorm.includes(w)).length/words.length;
-    if(sc>bestScore){bestScore=sc;best=o;}
+    if(sc>bestScore){bestScore=sc;best=o;remiza=false;}
+    else if(sc===bestScore&&sc>0)remiza=true;   // sedí na dve odpovede — netipujeme
   });
-  if(best&&bestScore>=0.5&&vyber(best))return;
-  document.getElementById("voiceStat").textContent="😕 Nerozumela som, klikni na odpoveď.";
+  if(best&&!remiza&&bestScore>=0.5&&vyber(best))return;
+  document.getElementById("voiceStat").textContent="😕 Nerozumela som — povedz „možnosť jedna“ alebo klikni.";
 }
 
 // Emoji farebných kruhov sa na rôznych zariadeniach vykresľujú rôzne — niekde
@@ -1822,13 +2009,13 @@ function ikonaOdpovede(opt){
 function makeBtn(opt,isMath){
   const b=document.createElement("button");b.className="ans-btn";
   if(isMath){
-    const n=opt.apples||0;const appleStr=n?"🍎".repeat(Math.min(n,10)):"";
+    const n=opt.apples||0;const appleStr=jablcka(n);
     b.innerHTML=`<span class="a-num">${n}</span><span class="a-apples">${appleStr}</span><span class="a-txt">${opt.txt}</span>`;
   } else b.innerHTML=`${ikonaOdpovede(opt)}<span class="a-txt">${opt.txt}</span>`;
   return b;
 }
 function showMath(m){
-  const box=document.getElementById("mathBox");box.style.display="block";const apStr=n=>"🍎".repeat(Math.min(n,10));
+  const box=document.getElementById("mathBox");box.style.display="block";const apStr=jablcka;
   document.getElementById("mathRow").innerHTML=`<div class="m-group"><span class="m-num">${m.g1}</span><span class="m-apples">${apStr(m.g1)}</span></div><span class="m-sign">${m.sign}</span><div class="m-group"><span class="m-num">${m.g2}</span><span class="m-apples">${apStr(m.g2)}</span></div><span class="m-eq">= ?</span>`;
 }
 function hideMath(){document.getElementById("mathBox").style.display="none";}
@@ -1850,7 +2037,7 @@ function maybeBadges(q,isCorrect){
 }
 
 function renderQ(){
-  answered=false;speaking=false;voiceReady=false;currentOptions=[];stopRecog();clearLearning();setVoiceReady(false,"");
+  answered=false;speaking=false;voiceReady=false;currentOptions=[];dalejPokusy=0;micPreruseny=false;stopRecog();clearLearning();setVoiceReady(false,"");
   const q=questions[cur];
   if(!q)return;                                  // poistka proti prázdnemu stavu
   document.getElementById("stageTxt").textContent=getStage(cur+1).lbl;
@@ -1871,7 +2058,13 @@ function renderQ(){
     grid.appendChild(b);
   });
   currentOptions=opts;
+  updSkipBtn();
+  zapisVidenu(q);
   saveState();
+  // Po odpovedi sa obrazovka na telefóne posunula dole k tlačidlu „Ďalej".
+  // Novú otázku ukáž od začiatku.
+  const panel=document.querySelector(".pright");
+  if(panel.getBoundingClientRect().top<0)panel.scrollIntoView({block:"start"});
   readFull(q,opts);
 }
 // ===== STRIEDAJÚCE SA POCHVALY A POVZBUDENIA (ženský rod) =====
@@ -1917,6 +2110,7 @@ function pickMsg(pool,lastRef){
 
 function pickAnswer(btn,opt,isCorrect,q){
   if(answered)return;answered=true;voiceReady=false;stopSpeech();stopRecog();setVoiceReady(false,"");setNR("");
+  document.getElementById("voiceStat").textContent="";   // inak tu ostalo „Najprv si vypočuj otázku"
   document.querySelectorAll(".ans-btn").forEach(b=>{b.disabled=true;if(b.querySelector(".a-txt").textContent===q.a.txt)b.classList.add("correct");});
   const fb=document.getElementById("feedback");
   answeredLog.push({cat:q.cat,skill:q.skill,ok:isCorrect,q:q.q});
@@ -1932,17 +2126,16 @@ function pickAnswer(btn,opt,isCorrect,q){
     if(useStreak) lastStreakPraise=m.idx; else lastPraise=m.idx;
     fb.innerHTML=`⭐ ${m.txt} ⭐`;fb.className="feedback fb-ok";
     revealTile();showLearning(q.explain);maybeBadges(q,true);
-    // Mikrofón sa zapne AŽ PO dočítaní vysvetlenia. Predtým sa spúšťal hneď
-    // a rozpoznávač počul vlastný hlas appky z reproduktora.
-    spk(`${m.txt} ${q.explain}`,listenForNext);
+    vysvetlenie=`${m.txt} ${q.explain}`;
   }else{
     btn.classList.add("wrong");wrong++;streak=0;wrongByQ.push({q:q.q,cat:q.cat,skill:q.skill,yourAns:opt.txt,correct:q.a.txt,explain:q.explain});
     const m=pickMsg(ENCOURAGE,lastEncourage);lastEncourage=m.idx;
     fb.innerHTML=`💛 ${m.txt}<br><small>Správne je: ${q.a.txt}</small>`;fb.className="feedback fb-bad";
     showLearning(q.explain);
-    spk(`${m.txt} Správna odpoveď je ${q.a.txt}. ${q.explain}`,listenForNext);
+    vysvetlenie=`${m.txt} Správna odpoveď je ${q.a.txt}. ${q.explain}`;
   }
-  updStats();saveState();document.getElementById("nextBtn").className="next-btn show";
+  updSkipBtn();updStats();saveState();document.getElementById("nextBtn").className="next-btn show";
+  citajVysvetlenie();
   // Na menších telefónoch je spätná väzba aj tlačidlo Ďalej pod okrajom obrazovky.
   // Jemne doroluj, nech dieťa hneď vidí, či odpovedalo správne, a ako pokračovať.
   setTimeout(()=>{
@@ -1965,7 +2158,7 @@ function ukazBody(n){
   setTimeout(()=>el.remove(),1100);
 }
 function nextQ(){
-  if(!quizRunning)return;
+  if(!quizRunning||!answered)return;
   cur++;
   if(cur>=questions.length){showEnd();return;}
   renderQ();
@@ -1986,7 +2179,7 @@ function showEnd(){
   let stars="⭐",trophy="🌟",title="Dobrý tréning";
   if(p>=90){stars="⭐⭐⭐";trophy="🏆";title="Fantastické!";}else if(p>=75){stars="⭐⭐";trophy="🥈";title="Veľmi dobrá práca";}else if(p>=55){stars="⭐";trophy="🎉";title="Pekný pokus";}else{trophy="💪";title="Ešte potrénujeme";}
   document.getElementById("endTrophy").textContent=trophy;document.getElementById("endTitle").textContent=title;document.getElementById("endStars").textContent=stars;
-  document.getElementById("endScore").textContent=`${score} bodov · ${corr}/${total} správnych (${p}%) · ${wrong} chýb · najdlhšia séria ${bestStreak}`;
+  document.getElementById("endScore").textContent=`${score} bodov · správne ${corr} z ${total} (${p}%) · najdlhšia séria ${bestStreak}`;
   const catTot={math:0,gen:0,ava:0},catOk={math:0,gen:0,ava:0},skills={};
   answeredLog.forEach(x=>{catTot[x.cat]++;if(x.ok)catOk[x.cat]++;const key=x.skill||CAT_NAMES[x.cat];skills[key]=skills[key]||{ok:0,total:0};skills[key].total++;if(x.ok)skills[key].ok++;});
   const catHtml=["math","gen","ava"].map(c=>{const v=pct(catOk[c],catTot[c]);return `<div class="stat-line"><span>${CAT_NAMES[c]}</span><strong>${catOk[c]}/${catTot[c]} (${v}%)</strong></div><div class="progress-mini"><span style="width:${v}%"></span></div>`;}).join("");
@@ -2002,14 +2195,16 @@ function showEnd(){
   const malaVzorka=dostDat.length===0&&chybne.length>0;
   const skillRows=zoradene.map(([name,s])=>`<div class="stat-line"><span>${name}</span><strong>${s.ok}/${s.total}</strong></div>`).join("")
     +(malaVzorka?'<p class="hint-small">Z jednej otázky sa toho veľa vyčítať nedá — ber to len ako tip.</p>':"");
-  document.getElementById("endWeak").innerHTML=`<h3>🎯 Čo trénovať najbližšie</h3>${skillRows||"<p>Všetko vyšlo výborne.</p>"}`;
+  document.getElementById("endWeak").innerHTML=`<h3>🎯 Čo trénovať najbližšie</h3>${skillRows||(answeredLog.length?"<p>Všetko vyšlo výborne.</p>":"<p>Zatiaľ bez odpovedí.</p>")}`;
   // Predtým sa vypísali len prvé štyri chyby a zvyšok rodič nevidel.
   const wrongList=wrongByQ.map(w=>`• ${w.q}<br><strong>Odpovedala:</strong> ${w.yourAns} · <strong>správne:</strong> ${w.correct}. ${w.explain}`).join("<br><br>");
-  document.getElementById("endAdvice").innerHTML=`<h3>👨‍👩‍👧 Rady pre rodiča</h3><p>${wrongList||"Bez chýb. Nabudúce skúste rýchlejší hlas alebo nech dieťa odpovedá nahlas."}</p>`;
+  document.getElementById("endAdvice").innerHTML=`<h3>👨‍👩‍👧 Rady pre rodiča</h3><p>${wrongList||(answeredLog.length?"":"Kvíz sa skončil bez odpovede. ")+"Nabudúce skúste rýchlejší hlas alebo nech dieťa odpovedá nahlas."}</p>`;
   document.getElementById("endHistory").innerHTML=`<h3>📈 Dlhodobý prehľad</h3>${historiaHtml()}`;
   const badgeText=earnedBadges.size?[...earnedBadges].join(" · "):"Dnes bez odznaku, ale tréning sa počíta.";
   document.getElementById("endCheer").innerHTML=`<h3>🏅 Odznaky</h3><p style="font-size:1rem;font-weight:900;color:#fbbf24">${badgeText}</p>`;
-  if(audioOn)setTimeout(()=>spk(`Hotovo. ${title}. Máš ${corr} správnych odpovedí z ${total}.`),500);
+  // Keď medzitým začne nová hra, záverečná veta už nesmie prerušiť jej prvú otázku.
+  const mojaEpocha=ttsEpoch;
+  setTimeout(()=>{if(mojaEpocha===ttsEpoch)spk(`Hotovo. ${title}. Správne odpovede: ${corr} z ${total}.`);},500);
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -2032,6 +2227,12 @@ function loadState(){
     const d=JSON.parse(raw);
     if(!d||d.v!==3||!Array.isArray(d.qs)||!d.qs.length)return null;
     if(d.cur>=d.qs.length)return null;              // kvíz bol vlastne dohraný
+    // Otázky sa medzi verziami menia. Ak niektorá zmizla, kvíz sa nedá obnoviť —
+    // vtedy pokračovanie radšej ani neponúkneme.
+    if(!d.qs.every(t=>QUESTIONS.some(x=>x.q===t)))return null;
+    // Appka zavretá až po odpovedi: pokračuje sa ĎALŠOU otázkou. Predtým sa tá
+    // istá položila znova a dali sa za ňu získať body dvakrát.
+    if(Array.isArray(d.answeredLog)&&d.answeredLog.length>d.cur)d.cur++;
     return d;
   }catch(e){return null;}
 }
@@ -2044,6 +2245,15 @@ let historia=(function(){
   try{const d=JSON.parse(localStorage.getItem(HIST_KEY)||"{}");return (d&&typeof d==="object")?d:{};}
   catch(e){return {};}
 })();
+let videne=(function(){
+  try{const d=JSON.parse(localStorage.getItem(VIDENE_KEY)||"[]");return Array.isArray(d)?d:[];}
+  catch(e){return [];}
+})();
+// Pamätáme si posledných 150 otázok, čo je približne päť kvízov.
+function zapisVidenu(q){
+  videne=videne.filter(t=>t!==q.q);videne.push(q.q);videne=videne.slice(-150);
+  try{localStorage.setItem(VIDENE_KEY,JSON.stringify(videne));}catch(e){}
+}
 function ulozHistoriu(){
   // Kvíz ukončený hneď na začiatku (tlačidlom Koniec) sa do štatistiky nepočíta —
   // inak by rodičovi kazil dlhodobý prehľad.
@@ -2081,7 +2291,10 @@ function vahaOkruhu(skill){
   return 1;
 }
 function vazenyShuffle(arr){
-  return arr.map(q=>({q,k:Math.random()/vahaOkruhu(q.skill)}))
+  // Otázky z posledných kvízov idú na koniec radu (+2), aby sa neopakovali skôr,
+  // než sa vystriedajú ostatné. Výber podľa slabších okruhov tým nie je dotknutý.
+  const nedavne=new Set(videne);
+  return arr.map(q=>({q,k:Math.random()/vahaOkruhu(q.skill)+(nedavne.has(q.q)?2:0)}))
             .sort((a,b)=>a.k-b.k)
             .map(x=>x.q);
 }
@@ -2123,6 +2336,11 @@ function zavriBranu(){
   const g=document.getElementById("gate");
   if(g)g.classList.add("hidden");
 }
+// Keď je uložený rozohraný kvíz, novú hru treba potvrdiť druhým stlačením —
+// inak ho dieťa jedným ťuknutím na veľké tlačidlo stratí.
+function novaHra(){
+  if(loadState())confirmClick("gateStart",startFresh);else startFresh();
+}
 function startFresh(){
   zavriBranu();odomkniHlas();clearSaved();
   primeVoices();                     // beží na pozadí, hru nezdržuje
@@ -2163,6 +2381,7 @@ function startResume(){
       const row=document.getElementById("badgeRow");
       const b=document.createElement("span");b.className="mini-badge";b.textContent=l;row.appendChild(b);
     });
+    if(cur>=questions.length){showEnd();return;}   // chýbalo už len zobraziť výsledok
     renderQ();
   })();
 }
@@ -2192,6 +2411,7 @@ function confirmClick(id,fn){
  b.style.opacity="0.7";
  const timer=setTimeout(()=>{
   b.textContent=orig;b.style.opacity="1";_confirmState[id]=null;
+  if(id==="skipBtn")updSkipBtn();
  },2000);
  _confirmState[id]={time:Date.now(),orig:orig,timer:timer};
 }
@@ -2200,8 +2420,9 @@ function updSkipBtn(){
  var b=document.getElementById("skipBtn");
  if(!b) return;
  if(skipsLeft>0){
+  // zodpovedanú otázku už preskočiť nejde — nech tlačidlo nesľubuje, čo neurobí
   b.textContent="⏭️ Preskočiť ("+skipsLeft+")";
-  b.disabled=false; b.style.opacity="1"; b.style.filter="none";
+  b.disabled=answered&&quizRunning; b.style.opacity=b.disabled?"0.45":"1"; b.style.filter="none";
  }else{
   b.textContent="⏭️ Preskočenia minuté";
   b.disabled=true; b.style.opacity="0.45"; b.style.filter="grayscale(1)";
@@ -2246,7 +2467,6 @@ function resetGame(){
 }
 function endGame(){stopSpeech();stopRecog();showEnd();}
 
-if(speechSynthesis.onvoiceschanged!==undefined)speechSynthesis.onvoiceschanged=()=>{};
 window.addEventListener("load",()=>{
   if("serviceWorker" in navigator && location.protocol.startsWith("http")){
     // Zapamätáme si, či stránku už riadil service worker EŠTE PRED registráciou.
@@ -2260,13 +2480,20 @@ window.addEventListener("load",()=>{
         if(!nw)return;
         nw.addEventListener("statechange",()=>{
           // znovunačítaj LEN pri skutočnej aktualizácii, nie pri prvej inštalácii
-          if(nw.state==="activated" && uzBolRiadeny) location.reload();
+          // a nikdy nie uprostred hry; HTML ide aj tak najprv zo siete
+          if(nw.state==="activated" && uzBolRiadeny && !quizRunning) location.reload();
         });
       });
     }).catch(()=>{});
   }
   // Kvíz sa NESPÚŠŤA sám — čaká na stlačenie tlačidla v úvodnej bráne.
   // Až ten dotyk povolí prehliadaču prehrať hlas (Safari na iPhone inak mlčí).
+  nacitajNastavenia();
+  if(!MA_MIC){
+    document.getElementById("voiceBtn").style.display="none";
+    document.querySelector(".mic-mode-row").style.display="none";
+    document.querySelector(".info-body").textContent="Vyber odpoveď kliknutím. Po vysvetlení stlač „Ďalej“.";
+  }
   primeVoices();
   const ulozene=loadState();
   // v nastaveniach vyznač, ktorý režim mikrofónu je zapnutý
@@ -2274,8 +2501,10 @@ window.addEventListener("load",()=>{
   if(micBtn)micBtn.classList.add("active");
   const btnResume=document.getElementById("gateResume");
   if(ulozene&&btnResume){
-    btnResume.style.display="block";
-    btnResume.textContent=`↩️ Pokračovať (otázka ${ulozene.cur+1} z ${ulozene.qs.length})`;
+    btnResume.style.display="inline-block";
+    btnResume.textContent=ulozene.cur<ulozene.qs.length
+      ? `↩️ Pokračovať (otázka ${ulozene.cur+1} z ${ulozene.qs.length})` : "🏆 Pozrieť výsledok";
+    document.getElementById("gateStart").textContent="▶️ Nová hra";
   }
   // pozadie puzzle nech je vidno už za bránou
   imgIdx=Math.floor(Math.random()*AVATAR_IMAGES.length);
@@ -2284,7 +2513,21 @@ window.addEventListener("load",()=>{
 });
 // Rozohraný kvíz ulož aj pri zatvorení alebo prepnutí appky.
 window.addEventListener("pagehide",saveState);
-document.addEventListener("visibilitychange",()=>{if(document.hidden)saveState();});
+// Na pozadí appka nečíta a hlavne nepočúva — mikrofón nesmie bežať, keď je
+// telefón zamknutý alebo je otvorené niečo iné.
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){
+    saveState();
+    if(recogOn){micPreruseny=true;stopRecog();}
+    stopSpeech();setNR("");
+    return;
+  }
+  drzObrazovku();
+  if(!quizRunning)return;
+  if(answered){listenForNext();return;}
+  setVoiceReady(true,"🔁 Stlač „Znova“ a otázku ti prečítam ešte raz.");
+  if(micPreruseny){micPreruseny=false;autoMicPokusy=Math.max(0,autoMicPokusy-1);spustiAutoMic();}
+});
 
 /* ════════════════════════════════════════════════
    ISKRY NAD POZADÍM

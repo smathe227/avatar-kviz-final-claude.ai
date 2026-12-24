@@ -30,7 +30,7 @@ je nasadenie.
 
 | Súbor | Čo v ňom je |
 |---|---|
-| `index.html` | **Celá aplikácia** — 2350 riadkov, štýly + markup + logika |
+| `index.html` | **Celá aplikácia** — 2593 riadkov, štýly + markup + logika |
 | `service-worker.js` | Cache stratégia, konštanta `VERSION` |
 | `manifest.webmanifest` | PWA metadáta, ikony, `lang: sk` |
 | `avatar-assets/avatar_01..39` | Obrázky do puzzle (39 súborov) |
@@ -47,22 +47,22 @@ Riadky sú orientačné — po väčšej úprave už sedieť nebudú.
 
 | Riadky | Obsah |
 |---|---|
-| 17–443 | `<style>` — celá grafika, tmavá paleta, ohnivé pozadie |
-| 445–589 | markup — brána, ovládanie, puzzle, otázka, koniec |
-| 591–679 | konštanty a stav (`QUIZ_*`, `POINTS`, `STAGES`, `SKIP_LIMIT`) |
-| 680–1258 | **banka otázok** — `buildMathQuestions` (757), `buildGeneralQuestions` (924), `buildAvatarQuestions` (1107), `assignDifficulty` (1238) |
-| 1260–1297 | zostavenie kvízu — `takeBalanced`, `composeQuiz` |
-| 1298–1356 | puzzle a ukazovatele postupu |
-| 1357–1552 | hlas von (TTS) — výber hlasu, čísla na slová, `readFull` |
-| 1553–1813 | hlas dnu — rozpoznávanie reči, `matchVoiceAnswer` |
-| 1814–2018 | vykreslenie otázky, vyhodnotenie, koncová obrazovka |
-| 2019–2114 | ukladanie stavu a história úspešnosti |
-| 2115–2350 | štart, preskočenie, reset, koniec |
+| 17–448 | `<style>` — celá grafika, tmavá paleta, ohnivé pozadie |
+| 450–594 | markup — brána, ovládanie, puzzle, otázka, koniec |
+| 595–704 | konštanty a stav (`QUIZ_*`, `POINTS`, `STAGES`, `SKIP_LIMIT`, `MA_HLAS`, `MA_MIC`) |
+| 705–1304 | **banka otázok** — `buildMathQuestions` (782), `buildGeneralQuestions` (965), `buildAvatarQuestions` (1148), `assignDifficulty` (1283) |
+| 1305–1350 | zostavenie kvízu — `takeBalanced`, `composeQuiz` |
+| 1351–1409 | puzzle a ukazovatele postupu |
+| 1410–1700 | hlas von (TTS) — výber hlasu, čísla na slová, `spk`, `citajVysvetlenie`, `readFull` |
+| 1701–2000 | hlas dnu — rozpoznávanie reči, `matchVoiceAnswer` |
+| 2001–2213 | vykreslenie otázky, vyhodnotenie, koncová obrazovka |
+| 2214–2327 | ukladanie stavu, história úspešnosti, naposledy videné otázky, klávesnica |
+| 2328–2593 | štart, preskočenie, reset, koniec, iskry |
 
 ## Banka otázok
 
-500 otázok sa generuje pri načítaní (`buildQuestionBank()`), neexistuje ako
-dátový súbor. Rozdelenie: **matematika 272, svet okolo nás 146, Avatar 82**,
+548 otázok sa generuje pri načítaní (`buildQuestionBank()`), neexistuje ako
+dátový súbor. Rozdelenie: **matematika 317, svet okolo nás 146, Avatar 85**,
 naprieč 36 okruhmi (`skill`).
 
 Jeden kvíz má **30 otázok** — 12 matematika, 11 všeobecné, 7 Avatar. Poradie
@@ -82,7 +82,7 @@ v `DIFF_EASY_HINTS` / `DIFF_HARD_HINTS`. Nový okruh preto **musí** pribudnúť
 `DIFF_BY_SKILL`, inak spadne do „stredná".
 
 Každá skupina končí `uniqueByQ(list).slice(0, N)` — deduplikácia podľa textu
-otázky. Stropy (320 / 175 / 125) sú vyššie než reálny výsledok, takže pridané
+otázky. Stropy (400 / 175 / 125) sú vyššie než reálny výsledok, takže pridané
 otázky sa neztratia; keby si sa k stropu priblížil, zdvihni ho.
 
 ## Čo sa nesmie rozbiť
@@ -90,13 +90,23 @@ otázky sa neztratia; keby si sa k stropu priblížil, zdvihni ho.
 Toto sú opravy skutočných chýb. Komentáre v kóde vysvetľujú prečo — nemaž ich.
 
 **Verzia cache.** Pri každej zmene, ktorá sa má dostať k používateľke, zdvihni
-`VERSION` v `service-worker.js` (teraz `v12`). Bez toho môže telefón ďalej
+`VERSION` v `service-worker.js` (teraz `v13`). Bez toho môže telefón ďalej
 servírovať staré súbory.
 
 **Epocha čítania (`ttsEpoch`).** Čítanie otázky je asynchrónny cyklus. Keď
 dieťa klikne v polovici čítania, starý cyklus sa musí ticho ukončiť —
 inak sa dva cykly navzájom rušia a hlas drmolí. Nepridávaj do čítania `await`
 bez kontroly epochy.
+
+**Mikrofón (`recogOn` / `recogBezi`).** Prehliadač pošle `onend` aj po tom, čo
+počúvanie zrušíme. `stopRecog()` preto zhodí `recogOn` a `onend` sa podľa neho
+rozhodne, či smie počúvať znova. Bez toho mikrofón počúval vlastný hlas appky,
+nedal sa vypnúť a bežal aj na koncovej obrazovke. Mikrofón nikdy nezapínaj počas
+čítania a ani keď je appka na pozadí.
+
+**Obrazovka (`drzObrazovku`).** Appka drží obrazovku zapnutú minútu od poslednej
+činnosti (Wake Lock) a potom ju pustí. Nedrž ju natrvalo — odložený telefón by sa
+vybil.
 
 **`currentOptions`.** Možnosti sa držia ako objekty. Neskladaj ich späť z HTML —
 takto sa kedysi strácal príznak `correct` a hlasom povedaná správna odpoveď sa
@@ -133,7 +143,8 @@ sa prestala aktualizovať po nasadení.
   krok ani externé knižnice — appka musí fungovať offline z jedného súboru.
 - `localStorage` kľúče: `avatarQuizStav` (rozohraná hra), `avatarQuizHistoria`
   (úspešnosť podľa okruhov, riadi vážený výber otázok), `avatarQuizBestScore`,
-  `avatarQuizAutoMic`. Zmena tvaru uloženého stavu musí zniesť staré dáta —
+  `avatarQuizAutoMic`, `avatarQuizNastavenia` (tempo, štýl a zapnutie hlasu),
+  `avatarQuizVidene` (posledných 150 otázok, aby sa neopakovali). Zmena tvaru uloženého stavu musí zniesť staré dáta —
   `loadState()` je preto v `try/catch`.
 
 ## Kontrola pred commitom
@@ -146,11 +157,12 @@ Testy neexistujú, takže over ručne:
      globalThis.localStorage={getItem:()=>null,setItem:()=>{}};
      globalThis.document={getElementById:()=>({style:{},classList:{add(){},remove(){}}})};
      const fs=require("fs");
-     const src=fs.readFileSync("index.html","utf8").split("\n").slice(590,1258).join("\n");
-     eval(src+";console.log(QUESTIONS.length)");
+     const js=fs.readFileSync("index.html","utf8").match(/<script>([\s\S]*)<\/script>/)[1];
+     globalThis.window=globalThis;
+     eval(js.slice(0,js.indexOf("function shuffle(a)"))+";console.log(QUESTIONS.length)");
    '
    ```
-   Očakávaj 500 (alebo viac, ak si otázky pridal).
+   Očakávaj 548 (alebo viac, ak si otázky pridal).
 2. Appka nabehne cez `python3 -m http.server`, kvíz sa dá dohrať do konca.
 3. Hlas prečíta otázku a rýchle preklikanie ho nezacyklí.
 4. Ak si menil súbory, ktoré vidí používateľka — zdvihnutá `VERSION`.
