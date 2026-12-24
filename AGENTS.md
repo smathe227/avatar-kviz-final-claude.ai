@@ -30,10 +30,11 @@ je nasadenie.
 
 | Súbor | Čo v ňom je |
 |---|---|
-| `index.html` | **Celá aplikácia** — 2959 riadkov, štýly + markup + logika |
+| `index.html` | **Celá aplikácia** — 3409 riadkov, štýly + markup + logika |
 | `service-worker.js` | Cache stratégia, konštanta `VERSION` |
 | `manifest.webmanifest` | PWA metadáta, ikony, `lang: sk` |
-| `avatar-assets/avatar_01..39` | Obrázky do puzzle (39 súborov) |
+| `avatar-assets/avatar_01..39` | Pôvodné obrázky do puzzle (39 súborov, z toho 21 rôznych) |
+| `avatar-assets/avatar_40..59` | Príroda a zvieratá z Pandory, 20 obrázkov bez bojových scén |
 | `avatar-assets/app-icon-*` | Ikony aplikácie (bežné + maskable) |
 | `avatar-assets/pismo-OFL.txt` | Licencia vloženého písaného písma — musí zostať |
 
@@ -48,24 +49,25 @@ Riadky sú orientačné — po väčšej úprave už sedieť nebudú.
 
 | Riadky | Obsah |
 |---|---|
-| 17–505 | `<style>` — celá grafika, tmavá paleta, ohnivé pozadie |
-| 507–683 | markup — brána, ovládanie, puzzle, otázka, koniec, album |
-| 684–803 | konštanty a stav (`QUIZ_*`, `POINTS`, `STAGES`, `SKIP_LIMIT`, `dlzka`, `trening`, `micMoze`) |
-| 804–1462 | **banka otázok** — `buildMathQuestions` (881), `buildGeneralQuestions` (1064), `buildLetterQuestions` (1403), `buildAvatarQuestions` (1247), `assignDifficulty` (1441) |
-| 1463–1527 | zostavenie kvízu — `takeBalanced`, `composeQuiz` |
-| 1528–1586 | puzzle a ukazovatele postupu |
-| 1587–1886 | hlas von (TTS) — výber hlasu, čísla na slová, `spk`, `citajVysvetlenie`, `readFull` |
-| 1887–2226 | hlas dnu — vypínač `toggleMic`, rozpoznávanie reči, `matchVoiceAnswer` |
-| 2227–2511 | vykreslenie otázky, vyhodnotenie, precvičenie chýb, koncová obrazovka |
-| 2512–2641 | ukladanie stavu, história, vracajúce sa chyby, klávesnica |
-| 2642–2959 | štart, album, dĺžka kvízu, preskočenie, reset, koniec, iskry |
+| 17–575 | `<style>` — celá grafika, tmavá paleta, ohnivé pozadie |
+| 577–776 | markup — brána, ovládanie, puzzle, otázka, koniec, album, písanie prstom |
+| 777–891 | konštanty a stav (`QUIZ_*`, `POINTS`, `STAGES`, `SKIP_LIMIT`, `dlzka`, `trening`, `micMoze`) |
+| 892–943 | obrázky k matematike — `pasik`, `pas20`, `pocitadlo`, `svgHodiny`, `peniazeHtml`, `kockyDesiatky` |
+| 944–1740 | **banka otázok** — `dopolnPodlaOsnov` (1043), `buildMathQuestions` (1138), `buildGeneralQuestions` (1346), `buildAvatarQuestions` (1529), `buildLetterQuestions` (1685), `assignDifficulty` (1723) |
+| 1741–1815 | zostavenie kvízu — `takeBalanced`, `takeMath`, `takeGeneral`, `composeQuiz` |
+| 1816–1876 | puzzle a ukazovatele postupu |
+| 1877–2179 | hlas von (TTS) — výber hlasu, čísla na slová, `spk`, `citajVysvetlenie`, `readFull` |
+| 2180–2519 | hlas dnu — vypínač `toggleMic`, rozpoznávanie reči, `matchVoiceAnswer` |
+| 2520–2868 | vykreslenie otázky (`makeBtn`, `showMath`, `svgIskierka`), vyhodnotenie, precvičenie chýb, `oslava`, koncová obrazovka |
+| 2869–2998 | ukladanie stavu, história, vracajúce sa chyby, klávesnica |
+| 2999–3409 | štart, album, písanie prstom (`otvorPisanie` 3103), dĺžka kvízu, preskočenie, reset, koniec, iskry |
 
 ## Banka otázok
 
-749 otázok sa generuje pri načítaní (`buildQuestionBank()`), neexistuje ako
-dátový súbor. Rozdelenie: **matematika 317, svet okolo nás 146, písmená
+920 otázok sa generuje pri načítaní (`buildQuestionBank()`), neexistuje ako
+dátový súbor. Rozdelenie: **matematika 488, svet okolo nás 146, písmená
 201, Avatar 85**,
-naprieč 37 okruhmi (`skill`).
+naprieč 41 okruhmi (`skill`).
 
 Jeden kvíz má **30 otázok** — 12 matematika, 11 všeobecné, 7 Avatar. Poradie
 kategórií určuje pevné pole `pattern` v `composeQuiz()`; jeho dĺžka aj počty
@@ -76,6 +78,18 @@ Ak `pattern` zmeníš, skontroluj aj tieto počty v `composeQuiz()`.
 
 Z 11 všeobecných otázok sú vždy 2 bezpečnosť a 3 písmená (v krátkom kvíze 1 a 2),
 vyberá ich `takeGeneral()`.
+
+**Matematika ide podľa učiva 1. ročníka** (štátny vzdelávací program ŠPÚ): znaky
+`<`, `>`, `=`, usporiadanie čísel, susedia čísla, desiatky a jednotky, rozklad, telesá.
+Z 12 otázok sú vždy 3 na porovnávanie (v krátkom kvíze 2), každá iného `druh`; vyberá
+ich `takeMath()`. Príklady cez desiatku (8 + 5) sú nad rámec ročníka, preto majú
+vlastný okruh `cez desiatku`, najviac jeden na kvíz a počítadlo sa pri nich ukáže samo.
+
+**Možnosti s číslom sú len veľké číslice.** Jabĺčka pod číslami dieťa nerátalo, tak
+sme ich zrušili — nevracaj ich. Obrázok patrí tam, kde sa z neho niečo číta (`obr`),
+alebo k vysvetleniu po odpovedi (`uc`). `zobraz` je text na obrazovke, keď by `q`
+prezradilo odpoveď (poloha ručičiek na hodinách); `q` ostáva kľúčom uloženej hry,
+preto texty existujúcich otázok nemeň.
 
 **Písmená** (`PISMENA`, `buildLetterQuestions`) učia rozoznať veľké a malé, tlačené
 a písané podoby. `tiche` = hlas nečíta možnosti, lebo by prezradil odpoveď;
@@ -100,7 +114,7 @@ v `DIFF_EASY_HINTS` / `DIFF_HARD_HINTS`. Nový okruh preto **musí** pribudnúť
 `DIFF_BY_SKILL`, inak spadne do „stredná".
 
 Každá skupina končí `uniqueByQ(list).slice(0, N)` — deduplikácia podľa textu
-otázky. Stropy (400 / 175 / 125) sú vyššie než reálny výsledok, takže pridané
+otázky. Stropy (600 / 175 / 125) sú vyššie než reálny výsledok, takže pridané
 otázky sa neztratia; keby si sa k stropu priblížil, zdvihni ho.
 
 ## Čo sa nesmie rozbiť
@@ -108,7 +122,7 @@ otázky sa neztratia; keby si sa k stropu priblížil, zdvihni ho.
 Toto sú opravy skutočných chýb. Komentáre v kóde vysvetľujú prečo — nemaž ich.
 
 **Verzia cache.** Pri každej zmene, ktorá sa má dostať k používateľke, zdvihni
-`VERSION` v `service-worker.js` (teraz `v15`). Bez toho môže telefón ďalej
+`VERSION` v `service-worker.js` (teraz `v16`). Bez toho môže telefón ďalej
 servírovať staré súbory.
 
 **Epocha čítania (`ttsEpoch`).** Čítanie otázky je asynchrónny cyklus. Keď
@@ -133,8 +147,8 @@ vybil.
 takto sa kedysi strácal príznak `correct` a hlasom povedaná správna odpoveď sa
 vyhodnotila ako chyba.
 
-**`AVATAR_IMAGES`.** Zo 39 súborov je v zozname len 21 — zvyšok sú duplikáty.
-Nedopĺňaj tam chýbajúce čísla, puzzle by ukazovalo tú istú fotku dvakrát
+**`AVATAR_IMAGES`.** V zozname je 41 obrázkov: 21 zo súborov 01–39 (zvyšok sú
+duplikáty) a celá séria 40–59. Nedopĺňaj tam chýbajúce čísla z prvej série, puzzle by ukazovalo tú istú fotku dvakrát
 po sebe.
 
 **Potvrdzovanie (`confirmClick`).** Reset, Koniec a Preskočiť potrebujú dve
@@ -146,8 +160,14 @@ kvíz bez odpovedania.
 
 **Prvé spustenie neťahá všetky fotky.** Service worker pri inštalácii sťahuje
 len `ZAKLAD` (bez `avatar_*`); puzzle obrázky pribúdajú do cache až keď sa
-zobrazia. Nedávaj ich do `install`, na mobilných dátach by to bolo 39 fotiek
-naraz.
+zobrazia. Nedávaj ich do `install`, na mobilných dátach by to bolo vyše 40 fotiek
+naraz. Nový obrázok pridaj do `AVATAR_IMAGES` aj do `ASSETS`.
+
+**Písanie prstom nehodnotí.** Žiadne body, uloženie ani „zle". Kým dieťa neprejde
+väčšinu písmena, appka mlčí. Smer ťahov nekontroluje.
+
+**Iskierka a oslava.** Sprievodkyňa sa nikdy nemračí. Oslava beží len po dohranom
+kvíze, nová hra ju ukončí a pri vypnutých animáciách sa svetielka nekreslia.
 
 **HTML ide najprv zo siete**, obrázky najprv z cache. Neprehadzuj to — appka by
 sa prestala aktualizovať po nasadení.
@@ -185,7 +205,7 @@ Testy neexistujú, takže over ručne:
      eval(js.slice(0,js.indexOf("function shuffle(a)"))+";console.log(QUESTIONS.length)");
    '
    ```
-   Očakávaj 749 (alebo viac, ak si otázky pridal).
+   Očakávaj 920 (alebo viac, ak si otázky pridal).
 2. Appka nabehne cez `python3 -m http.server`, kvíz sa dá dohrať do konca.
 3. Hlas prečíta otázku a rýchle preklikanie ho nezacyklí.
 4. Ak si menil súbory, ktoré vidí používateľka — zdvihnutá `VERSION`.

@@ -5,7 +5,7 @@
 //     Vďaka tomu sa po nahratí novej verzie na GitHub appka vždy aktualizuje.
 //   • Obrázky, ikony     → NAJPRV CACHE (menia sa zriedka, načítajú sa okamžite).
 // ════════════════════════════════════════════════
-const VERSION = "v15";
+const VERSION = "v16";
 const CACHE_NAME = "avatar-kviz-" + VERSION;
 
 const ASSETS = [
@@ -37,11 +37,31 @@ const ASSETS = [
   "avatar-assets/avatar_27.jpg",
   "avatar-assets/avatar_28.jpg",
   "avatar-assets/avatar_32.jpg",
+  "avatar-assets/avatar_40.jpg",
+  "avatar-assets/avatar_41.jpg",
+  "avatar-assets/avatar_42.jpg",
+  "avatar-assets/avatar_43.jpg",
+  "avatar-assets/avatar_44.jpg",
+  "avatar-assets/avatar_45.jpg",
+  "avatar-assets/avatar_46.jpg",
+  "avatar-assets/avatar_47.jpg",
+  "avatar-assets/avatar_48.jpg",
+  "avatar-assets/avatar_49.jpg",
+  "avatar-assets/avatar_50.jpg",
+  "avatar-assets/avatar_51.jpg",
+  "avatar-assets/avatar_52.jpg",
+  "avatar-assets/avatar_53.jpg",
+  "avatar-assets/avatar_54.jpg",
+  "avatar-assets/avatar_55.jpg",
+  "avatar-assets/avatar_56.jpg",
+  "avatar-assets/avatar_57.jpg",
+  "avatar-assets/avatar_58.jpg",
+  "avatar-assets/avatar_59.jpg",
 ];
 
 // Pri inštalácii sa sťahuje len to, bez čoho appka nenaštartuje.
 // Obrázky puzzle pribudnú do cache postupne, keď sa naozaj zobrazia —
-// inak by prvé spustenie stiahlo na mobilných dátach všetkých 39 fotiek naraz.
+// inak by prvé spustenie stiahlo na mobilných dátach všetky fotky naraz.
 const ZAKLAD = ASSETS.filter(a => !/avatar_\d+\.(jpg|webp)$/.test(a));
 
 self.addEventListener("install", event => {

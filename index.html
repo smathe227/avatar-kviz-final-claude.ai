@@ -72,7 +72,7 @@ body::after{
    pribudli desiatky prvkov v DOM-e. */
 #embers{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 @media(prefers-reduced-motion:reduce){
-  .cov.gone,.btn,.ans-btn,.puz-bar-fill{animation:none!important;transition:none!important}
+  .cov.gone,.btn,.ans-btn,.puz-bar-fill,.iskierka,#iskra,.rozziar{animation:none!important;transition:none!important}
 }
 
 /* ── HEADER ── */
@@ -214,7 +214,7 @@ body::after{
 @media(max-width:560px){#stageTxt{display:none}}
 /* Postup kvízom — dieťa hneď vidí, koľko toho ešte zostáva. */
 .q-progress{height:7px;border-radius:999px;background:rgba(2,6,23,.75);
-  border:1px solid rgba(125,211,252,.22);overflow:hidden;margin-bottom:9px}
+  border:1px solid rgba(125,211,252,.22);margin:15px 0 19px;position:relative}
 .q-progress span{display:block;height:100%;width:0;border-radius:999px;
   background:linear-gradient(90deg,#22d3ee,#34d399,#a3e635);
   box-shadow:0 0 12px rgba(52,211,153,.55);transition:width .45s ease}
@@ -238,9 +238,6 @@ body::after{
 .m-group{display:flex;flex-direction:column;align-items:center;gap:4px}
 .m-num{color:#ffffff;font-size:clamp(2rem,7vw,3rem);font-weight:900;
   text-shadow:0 2px 8px rgba(0,0,0,.8);line-height:1}
-/* Riadky po piatich robí jablcka(); nesmú sa zalomiť, inak sa zle rátajú. */
-.m-apples{font-size:clamp(.9rem,3vw,1.2rem);letter-spacing:1px;line-height:1.4;
-  white-space:nowrap;text-align:center}
 .m-sign{color:#fbbf24;font-size:clamp(2rem,7vw,3rem);font-weight:900;
   text-shadow:0 2px 6px rgba(0,0,0,.6)}
 .m-eq{color:#a5b4fc;font-size:clamp(1.5rem,5vw,2.2rem);font-weight:900}
@@ -326,12 +323,83 @@ body::after{
 .a-num{color:#ffffff;font-family:var(--font);
   font-size:clamp(1.75rem,6.4vw,2.5rem);font-weight:900;
   text-shadow:0 2px 10px rgba(0,0,0,.85);line-height:1}
-.a-apples{font-size:clamp(.72rem,2.6vw,1.05rem);line-height:1.25;
-  max-width:100%;white-space:nowrap;text-align:center;display:block;
-  filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
 .a-txt{font-family:var(--font);font-weight:800;font-size:clamp(.76rem,2.5vw,.94rem);
   color:#eff6ff;text-align:center;line-height:1.22;display:block;
   text-shadow:0 1px 4px rgba(0,0,0,.6)}
+
+/* ── OBRÁZKY K MATEMATIKE ── papier ako v zošite, nech čísla vyniknú */
+.karta{background:#fffdf5;color:#1e3a8a;border-radius:14px;padding:10px 14px;font-family:var(--font);font-weight:900;
+  display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.karta .hladam{color:#c2410c;background:#ffedd5;border:2px dashed #fb923c;border-radius:10px}
+.rovnica{font-size:clamp(1.9rem,8vw,2.6rem);line-height:1.1;gap:12px}
+.rovnica .hladam{min-width:1.5em;text-align:center;font-size:.8em;padding:3px 0}
+.pasik{gap:5px;flex-wrap:nowrap}
+.pasik b{min-width:46px;padding:9px 4px;text-align:center;font-size:1.45rem;line-height:1;border:2px solid #93c5fd;border-radius:10px}
+.pas20{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-top:9px;max-width:380px}
+.pas20 b{background:#fffdf5;color:#64748b;border-radius:6px;text-align:center;padding:4px 0;font-size:.82rem;line-height:1.2}
+.pas20 b.tu{background:#f97316;color:#1c0a00;box-shadow:0 0 10px rgba(249,115,22,.8)}
+.pocitadlo{display:block;width:100%;max-width:300px;margin:9px auto 0}
+.pocitadlo .zaklad{fill:#38bdf8}.pocitadlo .pridana{fill:#fb923c}.pocitadlo .odobrata{fill:#475569}
+.pocitadlo .prazdna{fill:none;stroke:rgba(148,163,184,.45);stroke-width:1.2}
+.pocitadlo path{stroke:#fecaca;stroke-width:2;stroke-linecap:round}
+.hodinky{width:168px;height:168px;display:block}
+.hodinky circle{fill:#fffdf5;stroke:#0e7490;stroke-width:4}
+.hodinky text{fill:#1e3a8a;font:900 12px var(--font);text-anchor:middle}
+.hodinky line{stroke-linecap:round}.hodinky .velka{stroke:#1e3a8a;stroke-width:3}.hodinky .mala{stroke:#dc2626;stroke-width:5.5}
+.hodinky .stred{fill:#1e3a8a;stroke:none}
+.ans-btn .hodinky{width:100%;max-width:112px;height:auto}
+.peniaze div{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.peniaze em{font-style:normal;font-size:1.7rem;color:#c2410c}
+.minca{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.95rem;color:#1f2937}
+.minca.e1{background:#d7dbe0;border:7px solid #d4a63a}.minca.e2{background:#e0b64a;border:7px solid #c3c8ce}
+.bankovka{min-width:86px;padding:14px 8px;border-radius:6px;text-align:center;font-size:1.1rem;color:#1f2937;border:2px solid}
+.bankovka.e5{background:#cfd8cd;border-color:#7c8f7a}.bankovka.e10{background:#f3b9ae;border-color:#c4614f}
+.taniere{display:flex;gap:12px;justify-content:center}
+.tanier{width:128px;height:128px;border-radius:50%;background:#fffdf5;border:9px solid;display:flex;align-items:center;justify-content:center;
+  text-align:center;line-height:1.25;font-size:.98rem;white-space:nowrap}
+.tanier.cerveny{border-color:#ef4444}.tanier.modry{border-color:#3b82f6}
+.kocky{width:220px;max-width:100%}.kocky .desiatka{fill:#2563eb}.kocky .jednotka{fill:#f97316}
+.rozklad{flex-direction:column;gap:7px;font-size:1.6rem;line-height:1}
+.rozklad b{min-width:58px;padding:8px 10px;text-align:center;border:2px solid #93c5fd;border-radius:10px}
+.rozklad span{display:flex;gap:16px}
+.tvary svg{width:34px;height:34px}.tvary .hladam{padding:4px 11px;font-size:1.3rem}
+.pomoc-btn{margin:8px auto 0;display:block;background:none;border:1.5px dashed rgba(253,224,71,.55);border-radius:999px;color:#fde68a;
+  padding:7px 15px;font-family:var(--font);font-weight:800;font-size:.84rem;cursor:pointer}
+/* Odpoveď, ktorá je číslo: len veľká číslica, bez jabĺčok a bez opakovania textu. */
+.ans-btn.cislo{min-height:88px}
+.ans-btn.cislo .a-txt{display:none}
+.a-num.rad{font-size:clamp(1.05rem,4.4vw,1.45rem);white-space:nowrap}
+.a-jedn{font-family:var(--font);font-weight:800;font-size:.86rem;color:#bae6fd;margin-top:-2px}
+
+/* ── ISKIERKA — sprievodkyňa podľa semienka posvätného stromu ── */
+.iskierka{display:block;overflow:visible}
+.iskierka .ziara{opacity:.55}.iskierka .pazurik{stroke:#e0f2fe;stroke-width:1.6;fill:none;stroke-linecap:round}
+.iskierka .smutok{display:none}
+#iskra{position:absolute;top:50%;left:calc(16px + (100% - 32px)*var(--p,0));width:38px;height:38px;margin:-19px 0 0 -19px;
+  transition:left .8s cubic-bezier(.3,1.3,.6,1);animation:vznasanie 3.4s ease-in-out infinite}
+@keyframes vznasanie{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.fb-ok .iskierka,.fb-bad .iskierka{width:54px;height:54px;margin:0 auto 4px}
+.fb-ok .iskierka{animation:radost 1s ease 2}
+@keyframes radost{0%,100%{transform:none}25%{transform:translateY(-9px) rotate(-12deg)}50%{transform:translateY(0) scale(1.12)}75%{transform:translateY(-9px) rotate(12deg)}}
+.fb-bad .iskierka{animation:pohladenie 2.4s ease-in-out infinite}
+@keyframes pohladenie{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.gate-card .iskierka{width:74px;height:74px;margin:0 auto 6px;animation:vznasanie 3.4s ease-in-out infinite}
+
+/* ── OSLAVA NA KONCI ── */
+#oslava{position:fixed;inset:0;width:100%;height:100%;z-index:55;pointer-events:none}
+.rozziar{animation:rozziarenie 3.2s ease-out}
+@keyframes rozziarenie{0%{filter:brightness(.55) saturate(.7)}35%{filter:brightness(1.45) saturate(1.3);box-shadow:0 0 60px rgba(125,211,252,.95)}100%{filter:none}}
+
+/* ── PÍSANIE PRSTOM ── */
+.pismena-rad{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-bottom:10px}
+.pismena-rad button{width:35px;height:35px;border-radius:9px;border:1.5px solid rgba(125,211,252,.4);background:rgba(2,6,23,.6);color:#dbeafe;
+  font-family:var(--font);font-weight:900;font-size:.95rem;cursor:pointer;padding:0}
+.pismena-rad button.active{background:#67e8f9;color:#0f172a}
+.pismena-rad button.hotove{border-color:#4ade80;box-shadow:inset 0 -3px 0 #4ade80}
+#platno{display:block;width:100%;max-width:460px;aspect-ratio:100/76;margin:0 auto;border-radius:16px;background:#fffdf5;
+  touch-action:none;cursor:crosshair;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.pisanie-sprava{text-align:center;font-family:var(--font);font-weight:900;color:#bbf7d0;min-height:1.5em;margin:9px 0}
+.pisanie-akcie{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
 
 /* ── FEEDBACK ── */
 /* Prázdna spätná väzba už nezaberá miesto — dovtedy tam ostávala diera. */
@@ -471,6 +539,9 @@ body.trening #skipBtn,body.trening .puz-bar-wrap{display:none}
 /* Po dohraní už ovládanie kvízu nemá čo robiť — na konci sa neodpovedá. */
 body.hotovo .ctrl-row,body.hotovo #cfgWrap,body.hotovo .pill-vedlajsi{display:none}
 
+/* Nízky displej: aj pri štvorcovom obrázku musia ostať tlačidlá na obrazovke. */
+@media(max-width:760px) and (max-height:620px){.end-img{max-height:27vh}.end-trophy{font-size:3rem;margin:2px 0}}
+
 /* ── NÁPOVEDA KU KLÁVESNICI (len na väčších obrazovkách) ── */
 .key-hint{display:none;text-align:center;font-size:.74rem;color:#7dd3fc;opacity:.75;margin-top:5px}
 @media(min-width:761px) and (pointer:fine){.key-hint{display:block}}
@@ -484,7 +555,6 @@ body.hotovo .ctrl-row,body.hotovo #cfgWrap,body.hotovo .pill-vedlajsi{display:no
 @media(max-width:420px){
   /* Na malých telefónoch šetríme každý pixel, aby odpovede zostali na obrazovke */
   #mathBox{padding:6px 8px;margin:7px 0 2px}
-  #mathBox .m-apple{font-size:.85rem}
   .info-box{padding:7px 10px}
   .ans-btn{min-height:88px;padding:12px 6px 9px;gap:4px;border-radius:16px}
   /* Namiesto pevných dvoch stĺpcov nech sa zmestí toľko, koľko sa reálne dá —
@@ -506,10 +576,12 @@ body.hotovo .ctrl-row,body.hotovo #cfgWrap,body.hotovo .pill-vedlajsi{display:no
 </head>
 <body>
 <canvas id="embers" aria-hidden="true"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="iskraZiara"><stop offset=".3" stop-color="#67e8f9"/><stop offset="1" stop-color="#67e8f9" stop-opacity="0"/></radialGradient></defs></svg>
 
 <!-- ÚVODNÁ BRÁNA — prvý dotyk odomkne hlas -->
 <div class="gate" id="gate">
   <div class="gate-card">
+    <div id="gateIskra" aria-hidden="true"></div>
     <h2>🌿 Avatar Kvíz: Pandora</h2>
     <p>Stlač tlačidlo a kvíz sa ti začne čítať nahlas.<br>Za každú správnu odpoveď sa rozžiari kúsok obrázka z Pandory.</p>
     <button class="gate-btn" id="gateStart" onclick="novaHra()">▶️ Začíname!</button>
@@ -519,6 +591,7 @@ body.hotovo .ctrl-row,body.hotovo #cfgWrap,body.hotovo .pill-vedlajsi{display:no
       <button class="sp-btn" data-dlzka="30" onclick="setDlzka(30)">🌳 Celý · 30 otázok</button>
     </div>
     <button class="btn btn-album" onclick="otvorAlbum()">📖 Môj album <span class="album-pocet"></span></button>
+    <button class="btn btn-album" onclick="otvorPisanie()">✍️ Písať písmenká</button>
   </div>
 </div>
 
@@ -599,7 +672,7 @@ body.hotovo .ctrl-row,body.hotovo #cfgWrap,body.hotovo .pill-vedlajsi{display:no
 
     <!-- QUIZ MAIN -->
     <div id="quizMain">
-      <div class="q-progress"><span id="qFill"></span></div>
+      <div class="q-progress"><span id="qFill"></span><i id="iskra" aria-hidden="true"></i></div>
       <div class="q-head">
         <div class="q-badge" id="stageTxt">🌱 Štart!</div>
         <div class="q-badge" id="catTxt"></div>
@@ -613,6 +686,8 @@ body.hotovo .ctrl-row,body.hotovo #cfgWrap,body.hotovo .pill-vedlajsi{display:no
       <!-- MATH BOX -->
       <div class="math-box" id="mathBox">
         <div class="math-row" id="mathRow"></div>
+        <button class="pomoc-btn" id="pomocBtn" onclick="ukazPomoc()">🧮 Ukáž počítadlo</button>
+        <div id="pomocBox"></div>
       </div>
       <div class="pis-box" id="pisBox"></div>
 
@@ -660,6 +735,7 @@ body.hotovo .ctrl-row,body.hotovo #cfgWrap,body.hotovo .pill-vedlajsi{display:no
           <button class="sp-btn" data-dlzka="30" onclick="setDlzka(30)">🌳 Celý · 30 otázok</button>
         </div>
         <button class="btn btn-album" onclick="otvorAlbum()">📖 Môj album <span class="album-pocet"></span></button>
+        <button class="btn btn-album" onclick="otvorPisanie()">✍️ Písať písmenká</button>
       </div>
       <div class="end-card len-kviz" id="endCheer"></div>
       <div class="end-card len-kviz" id="endStrong"></div>
@@ -681,11 +757,28 @@ body.hotovo .ctrl-row,body.hotovo #cfgWrap,body.hotovo .pill-vedlajsi{display:no
   </div>
 </div>
 
+<!-- PÍSANIE PRSTOM — bez bodov a bez hodnotenia -->
+<div class="album" id="pisanie" role="dialog" aria-modal="true" aria-label="Písanie písmen">
+  <div class="album-card">
+    <div class="album-hlava"><h2>✍️ Píšem písmenká</h2><button class="btn" id="pisanieZavri" onclick="zavriPisanie()">✕ Zavrieť</button></div>
+    <p>Prejdi prstom po svetlom písmenku.</p>
+    <canvas id="platno" aria-label="Plocha na písanie"></canvas>
+    <div class="pisanie-sprava" id="pisanieSprava" role="status" aria-live="polite"></div>
+    <div class="pisanie-akcie">
+      <button class="btn" onclick="posunPismeno(-1)" aria-label="Predošlé písmeno">◀</button>
+      <button class="btn" id="pisanieTvar" onclick="zmenTvar()"></button>
+      <button class="btn" onclick="zacniPismeno()">🧽 Zotrieť</button>
+      <button class="btn" onclick="posunPismeno(1)" aria-label="Ďalšie písmeno">▶</button>
+    </div>
+    <div class="pismena-rad" id="pismenaRad" style="margin:12px 0 0"></div>
+  </div>
+</div>
+
 <script>
 // ════════════════════════════════════════════════
 // AVATAR TRÉNINGOVÝ KVÍZ PRE DETI
 // ════════════════════════════════════════════════
-// Z 39 súborov je len 21 naozaj rozdielnych obrázkov — zvyšok sú kópie.
+// Z pôvodných 39 súborov je len 21 naozaj rozdielnych obrázkov — zvyšok sú kópie.
 // Keby sa vyberalo zo všetkých, puzzle by mohlo dvakrát po sebe ukázať
 // tú istú fotku, hoci index bol iný.
 const AVATAR_IMAGES = [
@@ -695,7 +788,13 @@ const AVATAR_IMAGES = [
   "avatar-assets/avatar_10.jpg","avatar-assets/avatar_12.jpg","avatar-assets/avatar_13.jpg",
   "avatar-assets/avatar_14.jpg","avatar-assets/avatar_16.webp","avatar-assets/avatar_17.jpg",
   "avatar-assets/avatar_18.jpg","avatar-assets/avatar_20.jpg","avatar-assets/avatar_26.jpg",
-  "avatar-assets/avatar_27.jpg","avatar-assets/avatar_28.jpg","avatar-assets/avatar_32.jpg"
+  "avatar-assets/avatar_27.jpg","avatar-assets/avatar_28.jpg","avatar-assets/avatar_32.jpg",
+  // Príroda a zvieratá z Pandory (bez bojových scén), oficiálne obrázky z avatar.com
+  "avatar-assets/avatar_40.jpg", "avatar-assets/avatar_41.jpg", "avatar-assets/avatar_42.jpg", "avatar-assets/avatar_43.jpg",
+  "avatar-assets/avatar_44.jpg", "avatar-assets/avatar_45.jpg", "avatar-assets/avatar_46.jpg", "avatar-assets/avatar_47.jpg",
+  "avatar-assets/avatar_48.jpg", "avatar-assets/avatar_49.jpg", "avatar-assets/avatar_50.jpg", "avatar-assets/avatar_51.jpg",
+  "avatar-assets/avatar_52.jpg", "avatar-assets/avatar_53.jpg", "avatar-assets/avatar_54.jpg", "avatar-assets/avatar_55.jpg",
+  "avatar-assets/avatar_56.jpg", "avatar-assets/avatar_57.jpg", "avatar-assets/avatar_58.jpg", "avatar-assets/avatar_59.jpg"
 ];
 
 const QUIZ_MATH=12, QUIZ_GEN=11, QUIZ_AVA=7;
@@ -788,12 +887,60 @@ const SVG_PENTAGON=`<svg viewBox="0 0 24 24" width="30" height="30"><polygon poi
 // Strieborná minca so znakom € — ROVNAKÁ NA VŠETKÝCH MOŽNOSTIACH,
 // aby ikona neprezrádzala, ktorá odpoveď je správna.
 const SVG_DOT=`<svg viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="7" fill="none" stroke="#94a3b8" stroke-width="2"/></svg>`;
-const SVG_COIN=`<svg viewBox="0 0 40 40" width="34" height="34"><defs><radialGradient id="cg" cx="38%" cy="32%" r="72%"><stop offset="0" stop-color="#f8fafc"/><stop offset="0.5" stop-color="#cbd5e1"/><stop offset="1" stop-color="#94a3b8"/></radialGradient></defs><circle cx="20" cy="20" r="17" fill="url(#cg)" stroke="#64748b" stroke-width="2"/><circle cx="20" cy="20" r="13" fill="none" stroke="#e2e8f0" stroke-width="1.2" opacity="0.9"/><text x="20" y="27" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#475569" text-anchor="middle">&#8364;</text></svg>`;
 // Neutrálne ikony pre číselné odpovede — tiež rovnaké pre všetky možnosti.
-const SVG_APPLE=`<svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 7c-1-2-3-3-5-2.5C4.5 5.2 3 7.5 3 11c0 5 3.5 9 6 9 1 0 1.5-.5 3-.5s2 .5 3 .5c2.5 0 6-4 6-9 0-3.5-1.5-5.8-4-6.5C15 4 13 5 12 7z" fill="none" stroke="#f87171" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 7c0-2 .8-3.5 2.4-4.4" fill="none" stroke="#4ade80" stroke-width="1.9" stroke-linecap="round"/></svg>`;
-const SVG_NUM=`<svg viewBox="0 0 24 24" width="30" height="30"><path d="M6 8h3M6 12h3M6 16h3M14 8h4M14 12h4M14 16h4" stroke="#67e8f9" stroke-width="2.1" stroke-linecap="round"/></svg>`;
-const SVG_CLOCK=`<svg viewBox="0 0 24 24" width="30" height="30"><circle cx="12" cy="12" r="9" fill="none" stroke="#fbbf24" stroke-width="2.1"/><path d="M12 7v5l3.2 2" fill="none" stroke="#fbbf24" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
+/* OBRÁZKY K MATEMATIKE
+   Predtým mala každá možnosť pod číslom toľko jabĺčok, koľko číslo hovorilo.
+   Dieťa ich nerátalo — číslo bolo hneď nad nimi. Obrázok je preto už len tam, kde
+   sa z neho naozaj niečo číta (hodiny, peniaze, číselný rad), a počítadlo je pomôcka
+   na vyžiadanie. Funkcie vracajú HTML; volajú sa až pri vykreslení otázky. */
+const SVG_KOCKA=`<svg viewBox="0 0 24 24" width="44" height="44"><path d="M4 8l8-4 8 4-8 4z" fill="#a5f3fc"/><path d="M4 8l8 4v9l-8-4z" fill="#22d3ee"/><path d="M20 8l-8 4v9l8-4z" fill="#0891b2"/></svg>`;
+const SVG_GULA=`<svg viewBox="0 0 24 24" width="44" height="44"><circle cx="12" cy="12" r="9" fill="#f97316"/><ellipse cx="9" cy="8.5" rx="3.4" ry="2.4" fill="#fed7aa" opacity=".85"/><path d="M4 15.5a9 9 0 0 0 16 0c-4 3-12 3-16 0z" fill="#c2410c" opacity=".7"/></svg>`;
+const SVG_VALEC=`<svg viewBox="0 0 24 24" width="44" height="44"><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6z" fill="#a78bfa"/><path d="M14 8.9V20.9c2.900-.4 5-1.5 5-2.9V6c0 1.400-2.1 2.500-5 2.900z" fill="#7c3aed" opacity=".6"/><ellipse cx="12" cy="6" rx="7" ry="3" fill="#ddd6fe"/></svg>`;
+// Rad políčok ako v pracovnom zošite; „?" je hľadané číslo.
+function pasik(cisla){return `<div class="karta pasik">${cisla.map(x=>`<b${x==="?"?' class="hladam"':""}>${x}</b>`).join("")}</div>`;}
+// Číselný pás 1–20 v dvoch radoch po desať. Číslo, ktoré je ďalej, je väčšie.
+function pas20(oznac){
+  return `<div class="pas20">${[...Array(20)].map((_,i)=>`<b${oznac.includes(i+1)?' class="tu"':""}>${i+1}</b>`).join("")}</div>`;
+}
+// Školské počítadlo: dva rady po desať guľôčok s medzerou po piatej.
+function pocitadlo(a,znak,b){
+  const plus=znak==="+",spolu=plus?a+b:a;
+  let g="";
+  for(let i=0;i<20;i++){
+    const x=11+(i%10)*20+(i%10>4?8:0),y=11+Math.floor(i/10)*22,druha=plus?i>=a:i>=a-b;
+    if(i>=spolu)g+=`<circle cx="${x}" cy="${y}" r="7.5" class="prazdna"/>`;
+    else g+=`<circle cx="${x}" cy="${y}" r="8.5" class="${druha?(plus?"pridana":"odobrata"):"zaklad"}"/>`+(druha&&!plus?`<path d="M${x-5} ${y-5}l10 10M${x+5} ${y-5}l-10 10"/>`:"");
+  }
+  return `<svg class="pocitadlo" viewBox="0 0 210 44" aria-hidden="true">${g}</svg>`;
+}
+// Dvojičky: pri nepárnom čísle zostane jedna guľôčka sama.
+function dvojicky(n){
+  let g="";
+  for(let i=0;i<n;i++){const sama=n%2&&i===n-1;g+=`<circle cx="${11+Math.floor(i/2)*20}" cy="${sama?22:(i%2?33:11)}" r="8" class="${sama?"pridana":"zaklad"}"/>`;}
+  return `<svg class="pocitadlo" viewBox="0 0 ${Math.ceil(n/2)*20+2} 44" style="max-width:${Math.ceil(n/2)*28}px" aria-hidden="true">${g}</svg>`;
+}
+function svgHodiny(h){
+  const bod=(uhol,d)=>[50+Math.sin(uhol*Math.PI/180)*d,50-Math.cos(uhol*Math.PI/180)*d].map(v=>v.toFixed(1));
+  const cisla=[...Array(12)].map((_,i)=>{const [x,y]=bod((i+1)*30,37);return `<text x="${x}" y="${y}" dy="4.3">${i+1}</text>`;}).join("");
+  const [x,y]=bod(h*30,21);
+  return `<svg class="hodinky" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47"/>${cisla}<line x1="50" y1="50" x2="50" y2="20.5" class="velka"/><line x1="50" y1="50" x2="${x}" y2="${y}" class="mala"/><circle cx="50" cy="50" r="3.5" class="stred"/></svg>`;
+}
+// Suma v najväčších minciach a bankovkách, ktoré sa do nej zmestia.
+function rozmen(n){const von=[];for(const h of [10,5,2,1])while(n>=h){von.push(h);n-=h;}return von;}
+function peniazeHtml(sumy){
+  const kus=h=>`<span class="${h>=5?"bankovka":"minca"} e${h}">${h} €</span>`;
+  return `<div class="karta peniaze">${sumy.map(n=>`<div>${rozmen(n).map(kus).join("")}</div>`).join("<em>+</em>")}</div>`;
+}
+function tanieriky(a,b){
+  return `<div class="taniere"><div class="tanier cerveny">${jablcka(a)}</div><div class="tanier modry">${jablcka(b)}</div></div>`;
+}
+function kockyDesiatky(n){
+  const k=(x,y,c)=>`<rect x="${x}" y="${y}" width="11" height="11" rx="2" class="${c}"/>`;
+  let g="";for(let i=0;i<10;i++)g+=k(4+i*12,4,"desiatka");
+  for(let i=0;i<n-10;i++)g+=k(4+i*12,22,"jednotka");
+  return `<div class="karta"><svg class="kocky" viewBox="0 0 126 37" aria-hidden="true">${g}</svg></div>`;
+}
 // Jabĺčok sa kreslí presne toľko, koľko hovorí číslo, po piatich v riadku.
 // Predtým sa kreslilo najviac desať, takže kto ich pri štrnástke rátal, narátal 10.
 function jablcka(n){
@@ -840,8 +987,19 @@ function mathWrongAnswers(res,a,b,sign){
 function addMath(list,q,g1,sign,g2,res,skill,diff,explain){
   list.push({cat:"math",type:"math",q,skill,diff,explain,mathQ:{g1,sign,g2,res},a:{apples:res,txt:appleTxt(res)},w:mathWrongAnswers(res,g1,g2,sign)});
 }
-function addPic(list,cat,q,aImg,aTxt,wrongs,skill,diff,explain){
-  list.push({cat,type:"pic",q,skill,diff,explain,a:{img:aImg,txt:aTxt},w:wrongs.map(x=>({img:x[0],txt:x[1]}))});
+// Holý príklad „Koľko je 12 + 5?" — tak, ako ho má v zošite.
+function addPriklad(list,g1,sign,g2,skill,diff,explain){
+  const res=sign==="+"?g1+g2:g1-g2;
+  list.push({cat:"math",type:"math",q:`Koľko je ${g1} ${sign} ${g2}?`,skill,diff,explain,mathQ:{g1,sign,g2,res},
+    a:{apples:res,txt:String(res)},w:mathWrongAnswers(res,g1,g2,sign).map(x=>({apples:x.apples,txt:String(x.apples)}))});
+}
+/* `extra` môže obsahovať:
+   zobraz — text na obrazovke, keď by samotné `q` prezradilo odpoveď. `q` zostáva
+            jedinečný kľúč pre uloženú hru a zoznam chýb, preto sa nemení.
+   obr    — funkcia, ktorá vráti obrázok nad odpovede; uc — obrázok k vysvetleniu.
+   druh   — typ úlohy, aby sa v kvíze neopakoval. */
+function addPic(list,cat,q,aImg,aTxt,wrongs,skill,diff,explain,extra){
+  list.push({cat,type:"pic",q,skill,diff,explain,a:{img:aImg,txt:aTxt},w:wrongs.map(x=>({img:x[0],txt:x[1]})),...extra});
 }
 // Zo zoznamu prijateľných chýb vyberie dve. Navyše zámerne rozbíja vzor,
 // keď by správna odpoveď skončila presne medzi dvoma nesprávnymi — inak by sa
@@ -878,6 +1036,105 @@ function wrongNums(correct,extras,min,max){
   return vyberDvaDistraktory(correct,cand);
 }
 
+/* UČIVO 1. ROČNÍKA — čísla, nie jabĺčka.
+   Podľa štátneho vzdelávacieho programu (ŠPÚ, Prirodzené čísla 1–20 a 0): znaky
+   väčší/menší/rovná sa, usporiadanie čísel, číslo hneď pred a hneď za, chýbajúce
+   číslo v rade, desiatky a jednotky, rozklad, telesá a postupnosti. */
+function dopolnPodlaOsnov(list){
+  const cislo=(q,spravne,zle,skill,diff,explain,extra)=>addPic(list,"math",q,null,String(spravne),zle.map(x=>[null,String(x)]),skill,diff,explain,extra);
+  // ── Porovnávanie: znak medzi dve čísla ──
+  const ZNAKY={"<":{znak:"<",txt:"je menšie ako"},">":{znak:">",txt:"je väčšie ako"},"=":{znak:"=",txt:"rovná sa"}};
+  for(const [a,b] of [[3,5],[8,4],[6,6],[2,9],[10,7],[1,0],[9,10],[12,8],[11,14],[15,15],[13,19],[20,12],[16,17],[18,11],[10,10],[5,15],[14,4],[17,20]]){
+    const z=a<b?"<":(a>b?">":"=");
+    list.push({cat:"math",type:"pic",q:`Aký znak patrí medzi čísla ${a} a ${b}?`,skill:"porovnávanie",druh:"znak",
+      diff:Math.max(a,b)<=10?"ľahšia":"stredná",a:ZNAKY[z],w:Object.keys(ZNAKY).filter(x=>x!==z).map(x=>ZNAKY[x]),
+      obr:()=>`<div class="karta rovnica">${a} <b class="hladam">?</b> ${b}</div>`,uc:()=>pas20([a,b]),
+      explain:a===b?`${a} a ${b} sú rovnaké čísla, preto medzi ne patrí rovná sa.`:`${a} ${ZNAKY[z].txt} ${b}. Zobáčik sa vždy otvára k väčšiemu číslu.`});
+  }
+  // ── Najväčšie a najmenšie z troch ──
+  for(const t of [[4,7,2],[5,9,6],[8,3,10],[11,7,13],[12,18,15],[19,14,20]]){
+    const n=Math.max(...t);
+    cislo(`Ktoré číslo je najväčšie: ${t[0]}, ${t[1]} alebo ${t[2]}?`,n,t.filter(x=>x!==n),"porovnávanie",n<=10?"ľahšia":"stredná",
+      `Na číselnom páse je ${n} najďalej, preto je najväčšie.`,{druh:"najviac",uc:()=>pas20(t)});
+  }
+  for(const t of [[6,3,8],[9,5,7],[10,12,8],[14,11,17],[16,20,13],[19,15,18]]){
+    const n=Math.min(...t);
+    cislo(`Ktoré číslo je najmenšie: ${t[0]}, ${t[1]} alebo ${t[2]}?`,n,t.filter(x=>x!==n),"porovnávanie",n<=8?"ľahšia":"stredná",
+      `Na číselnom páse je ${n} najbližšie k začiatku, preto je najmenšie.`,{druh:"najviac",uc:()=>pas20(t)});
+  }
+  // ── Väčšie / menšie ako dané číslo. Medzi možnosťami je aj to isté číslo. ──
+  for(const [n,ok,zle] of [[4,7,2],[6,9,3],[8,11,5],[10,13,7],[12,16,9],[15,18,14],[19,20,17]])
+    cislo(`Ktoré číslo je väčšie ako ${n}?`,ok,[zle,n],"porovnávanie",n<=8?"ľahšia":"stredná",
+      `${ok} je na číselnom páse ďalej ako ${n}, preto je väčšie.`,{druh:"väčšie ako",uc:()=>pas20([n,ok])});
+  for(const [n,ok,zle] of [[5,3,8],[7,4,9],[9,6,12],[11,10,14],[14,12,17],[18,13,19]])
+    cislo(`Ktoré číslo je menšie ako ${n}?`,ok,[zle,n],"porovnávanie",n<=9?"ľahšia":"stredná",
+      `${ok} je na číselnom páse skôr ako ${n}, preto je menšie.`,{druh:"väčšie ako",uc:()=>pas20([n,ok])});
+  // ── O koľko viac, o koľko menej ──
+  [[5,3],[8,6],[7,4],[10,6],[9,4],[10,3],[12,10],[15,11],[18,14],[20,15]].forEach(([v,m],i)=>{
+    const o=v-m;
+    cislo(i%2?`O koľko je číslo ${m} menšie ako ${v}?`:`O koľko je číslo ${v} väčšie ako ${m}?`,o,wrongNums(o,[m,v],1,20),"porovnávanie","výzva",
+      `Od čísla ${m} po číslo ${v} treba urobiť ${o} ${o<5?"kroky":"krokov"}.`,{druh:"o koľko",uc:()=>pas20([m,v])});
+  });
+  // ── Usporiadanie. Každá možnosť začína iným číslom, aby ju bolo možné povedať hlasom. ──
+  [[8,3,12],[6,1,9],[7,5,10],[11,4,15],[14,10,19],[17,13,20]].forEach(([b,a,c],i)=>{
+    const hore=[a,b,c].join(", "),dolu=[c,b,a].join(", "),nic=[b,a,c].join(", ");
+    const nic2=[b,c,a].join(", ");
+    cislo(`Zoraď čísla ${b}, ${a} a ${c} od najmenšieho po najväčšie.`,hore,[dolu,nic],"porovnávanie",c<=12?"stredná":"výzva",
+      `Najmenšie je ${a}, potom ide ${b} a najväčšie je ${c}.`,{druh:"zoraď",uc:()=>pas20([a,b,c])});
+    cislo(`Zoraď čísla ${b}, ${c} a ${a} od najväčšieho po najmenšie.`,dolu,[hore,nic2],"porovnávanie","výzva",
+      `Najväčšie je ${c}, potom ide ${b} a najmenšie je ${a}.`,{druh:"zoraď",uc:()=>pas20([a,b,c])});
+  });
+  // ── Susedia čísla ──
+  for(const n of [5,9,11,14,18,20])cislo(`Ktoré číslo je hneď pred číslom ${n}?`,n-1,wrongNums(n-1,[n+1,n-2],1,20),"číselný rad",n<=10?"ľahšia":"stredná",
+    `Keď počítame po jednom, hneď pred číslom ${n} je ${n-1}.`,{obr:()=>pasik(["?",n]),uc:()=>pas20([n-1,n])});
+  for(const n of [6,8,10,13,15,19])cislo(`Ktoré číslo je hneď za číslom ${n}?`,n+1,wrongNums(n+1,[n-1,n+2],1,20),"číselný rad",n<=9?"ľahšia":"stredná",
+    `Keď počítame po jednom, hneď za číslom ${n} je ${n+1}.`,{obr:()=>pasik([n,"?"]),uc:()=>pas20([n,n+1])});
+  for(const n of [3,7,10,12,17])cislo(`Ktoré číslo je medzi číslami ${n-1} a ${n+1}?`,n,wrongNums(n,[n+2,n-2],1,20),"číselný rad","stredná",
+    `Ideme po poradí: ${n-1}, ${n}, ${n+1}.`,{obr:()=>pasik([n-1,"?",n+1]),uc:()=>pas20([n-1,n,n+1])});
+  for(const [r,i] of [[[6,7,8,9],2],[[3,4,5,6],1],[[11,12,13,14],2],[[17,18,19,20],1],[[9,10,11,12],2],[[10,9,8,7],2],[[16,15,14,13],1],[[20,19,18,17],2]]){
+    const n=r[i],s=r.map((x,k)=>k===i?"…":x),dolu=r[1]<r[0];
+    cislo(`Ktoré číslo v rade chýba: ${s.join(", ")}?`,n,wrongNums(n,[r[3]+(dolu?-1:1),r[0]+(dolu?1:-1)],1,20),"číselný rad",dolu?"výzva":"stredná",
+      `Čísla idú po sebe o jedno ${dolu?"menej":"viac"}: ${r.join(", ")}.`,
+      {citaj:"Pozri sa na rad čísel. Ktoré číslo v ňom chýba?",obr:()=>pasik(s.map(x=>x==="…"?"?":x)),uc:()=>pas20(r)});
+  }
+  // ── Desiatky a jednotky ──
+  const jedn=n=>`${n} ${n===1?"jednotka":(n<5?"jednotky":"jednotiek")}`;
+  for(let n=11;n<=19;n++){
+    const j=n-10;
+    // typické chyby: sčíta desiatku a jednotky ako 1 + 4 alebo si desiatku nevšimne
+    cislo(`1 desiatka a ${jedn(j)}. Ktoré je to číslo?`,n,wrongNums(n,[1+j,j],1,20),"desiatky a jednotky","stredná",
+      `Desiatka je 10 a k nej ${jedn(j)}: 10 + ${j} = ${n}.`,{obr:()=>kockyDesiatky(n)});
+    if(n%2)cislo(`Koľko jednotiek má číslo ${n}?`,j,wrongNums(j,[n,j+1],1,20).map(Number),"desiatky a jednotky","výzva",
+      `Číslo ${n} je 1 desiatka a ${jedn(j)}.`,{uc:()=>kockyDesiatky(n)});
+  }
+  // ── Rozklad čísla na dve časti ──
+  for(const [cel,a] of [[4,2],[5,1],[5,3],[6,3],[6,2],[7,5],[7,3],[8,4],[8,6],[9,6],[9,2],[10,5],[10,7],[10,2]]){
+    const b=cel-a;
+    cislo(`Rozlož číslo ${cel} na dve časti. Jedna časť je ${a}. Aká je druhá?`,b,wrongNums(b,[cel,cel+a],1,20),"rozklad čísla","stredná",
+      `${a} + ${b} = ${cel}, preto je druhá časť ${b}.`,
+      {obr:()=>`<div class="karta rozklad"><b>${cel}</b><span><b>${a}</b><b class="hladam">?</b></span></div>`,uc:()=>pocitadlo(a,"+",b)});
+  }
+  // ── Telesá ──
+  const T={Kocka:SVG_KOCKA,Guľa:SVG_GULA,Valec:SVG_VALEC};
+  for(const [q,ok,v] of [
+    ["Na ktoré teleso sa podobá lopta?","Guľa","Lopta je okrúhla zo všetkých strán ako guľa."],
+    ["Na ktoré teleso sa podobá plechovka od nápoja?","Valec","Plechovka má hore aj dole kruh a bok okrúhly. To je valec."],
+    ["Ktoré teleso má rohy?","Kocka","Kocka má osem rohov. Guľa ani valec nemajú žiadny."],
+    ["Ktoré teleso sa vie kotúľať na všetky strany?","Guľa","Guľa nemá žiadnu rovnú stenu, preto sa kotúľa na všetky strany."],
+    ["Ktoré teleso má šesť rovnakých stien?","Kocka","Kocka má šesť stien a všetky sú rovnaké štvorce."],
+  ])addPic(list,"math",q,T[ok],ok,Object.keys(T).filter(x=>x!==ok).map(x=>[T[x],x]),"geometria","stredná",v);
+  // ── Postupnosti: nájsť pravidlo, podľa ktorého sa tvary opakujú ──
+  const P={kruh:SVG_CIRCLE,štvorec:SVG_SQUARE,trojuholník:SVG_TRIANGLE},velke=x=>x[0].toUpperCase()+x.slice(1);
+  for(const [rad,ok,vzor] of [
+    ["kruh štvorec kruh štvorec","kruh","kruh, štvorec"],["trojuholník štvorec trojuholník štvorec","trojuholník","trojuholník, štvorec"],
+    ["trojuholník trojuholník kruh trojuholník trojuholník","kruh","dva trojuholníky a kruh"],["štvorec kruh kruh štvorec kruh","kruh","štvorec a dva kruhy"],
+    ["kruh trojuholník štvorec kruh trojuholník","štvorec","kruh, trojuholník, štvorec"],["štvorec štvorec trojuholník štvorec štvorec","trojuholník","dva štvorce a trojuholník"],
+  ]){
+    const t=rad.split(" ");
+    addPic(list,"math",`${velke(t.join(", "))}. Čo príde ďalej?`,P[ok],velke(ok),Object.keys(P).filter(x=>x!==ok).map(x=>[P[x],velke(x)]),"postupnosti",t.length>4?"výzva":"ľahšia",
+      `Stále sa opakuje: ${vzor}. Preto teraz príde ${ok}.`,{obr:()=>`<div class="karta tvary">${t.map(x=>P[x]).join("")}<b class="hladam">?</b></div>`});
+  }
+}
 function buildMathQuestions(){
   const list=[];
   // Všetky príklady sú s jabĺčkami v druhej osobe, minulý čas v ženskom rode.
@@ -900,7 +1157,10 @@ function buildMathQuestions(){
   let si=0;
   for(let a=1;a<=10;a++)for(let b=1;b<=10;b++){
     const res=a+b; if(res>20) continue;
-    addMath(list,addStories[si++%addStories.length](a,b),a,"+",b,res,"sčítanie",res<=10?"ľahšia":"stredná",`Spojíme dve skupiny: ${a} + ${b} = ${res}.`);
+    // Prechod cez desiatku (8 + 5) sa v 1. ročníku ešte len skúša s pomôckou, preto
+    // má vlastný okruh — v kvíze je najviac jeden a počítadlo sa ukáže samo.
+    const cez=a<10&&b<10&&res>10;
+    addMath(list,addStories[si++%addStories.length](a,b),a,"+",b,res,cez?"cez desiatku":"sčítanie",cez?"výzva":(res<=10?"ľahšia":"stredná"),`Spojíme dve skupiny: ${a} + ${b} = ${res}.`);
   }
   let ti=0;
   for(let a=4;a<=20;a++)for(let b=1;b<=Math.min(10,a);b++){
@@ -909,8 +1169,17 @@ function buildMathQuestions(){
     if(a>10&&(b===1||(a+b)%2))continue;
     const res=a-b;
     // Najťažšie je odčítanie s prechodom cez desiatku, napríklad 13 − 5.
-    const cezDesiatku=a>10&&a%10<b;
-    addMath(list,subStories[ti++%subStories.length](a,b),a,"−",b,res,"odčítanie",a<=10?"ľahšia":(cezDesiatku?"výzva":"stredná"),`Odoberieme: ${a} − ${b} = ${res}.`);
+    const cezDesiatku=a>10&&a%10<b&&b<10;
+    addMath(list,subStories[ti++%subStories.length](a,b),a,"−",b,res,cezDesiatku?"cez desiatku":"odčítanie",a<=10?"ľahšia":(cezDesiatku?"výzva":"stredná"),`Odoberieme: ${a} − ${b} = ${res}.`);
+  }
+  // Druhá desiatka bez prechodu — jadro učiva od apríla. Desiatka zostáva, mení
+  // sa len počet jednotiek.
+  for(let a=11;a<=18;a++)for(let b=2;b<=9;b++){
+    const j=a-10;
+    if(j+b<=10&&(a+b)%2===0)addPriklad(list,a,"+",b,"sčítanie","stredná",
+      j+b===10?`${j} + ${b} = 10 a k tomu ešte jedna desiatka. Spolu ${a+b}.`:`Desiatka zostane a jednotky sčítame: ${j} + ${b} = ${j+b}. Preto ${a} + ${b} = ${a+b}.`);
+    if(b<=j&&(a+b)%2)addPriklad(list,a,"−",b,"odčítanie","stredná",
+      `Desiatka zostane a jednotky odčítame: ${j} − ${b} = ${j-b}. Preto ${a} − ${b} = ${a-b}.`);
   }
   const shapes=[
     ["Ktorý tvar má tri rovné strany?",SVG_TRIANGLE,"Trojuholník",[[SVG_SQUARE,"Štvorec"],[SVG_CIRCLE,"Kruh"]],"geometria","Trojuholník má vždy 3 strany."],
@@ -927,6 +1196,7 @@ function buildMathQuestions(){
     ["Ktorý tvar nemá ani jednu rovnú stranu?",SVG_CIRCLE,"Kruh",[[SVG_RECT,"Obdĺžnik"],[SVG_OCTAGON,"Osemuholník"]],"geometria","Kruh je celý zaoblený, žiadna strana nie je rovná."],
   ];
   // Porovnávanie na konkrétnych tanierikoch — pre dieťa názornejšie než "skupina A/B".
+  // Tu sa jabĺčka naozaj porovnávajú, preto sú nakreslené.
   const compare=[[5,2,"VIAC"],[1,6,"MENEJ"],[3,8,"VIAC"],[9,4,"MENEJ"],
                  [7,7,"VIAC"],[2,10,"MENEJ"],[6,3,"VIAC"],[4,4,"MENEJ"],
                  [8,5,"VIAC"],[3,9,"MENEJ"],[10,6,"VIAC"],[2,7,"MENEJ"]];
@@ -938,17 +1208,19 @@ function buildMathQuestions(){
     let spravna, nespravne, vysvetlenie;
     if(a===b){
       spravna="Na oboch je rovnako";
-      nespravne=[[SVG_APPLE,"Na červenom"],[SVG_APPLE,"Na modrom"]];
+      nespravne=["Na červenom","Na modrom"];
       vysvetlenie=`Na oboch tanierikoch je ${a} — sú rovnaké, ani na jednom nie je ${mode.toLowerCase()}.`;
     } else {
       const cerv = mode==="VIAC" ? a>b : a<b;
       spravna = cerv ? "Na červenom" : "Na modrom";
-      nespravne = [[SVG_APPLE, cerv ? "Na modrom" : "Na červenom"],[SVG_APPLE,"Na oboch je rovnako"]];
+      nespravne = [cerv ? "Na modrom" : "Na červenom","Na oboch je rovnako"];
       vysvetlenie = mode==="VIAC"
         ? `${Math.max(a,b)} je viac ako ${Math.min(a,b)}.`
         : `${Math.min(a,b)} je menej ako ${Math.max(a,b)}.`;
     }
-    addPic(list,"math",q,SVG_APPLE,spravna,nespravne,"porovnávanie","ľahšia",vysvetlenie);
+    const ikona={"Na červenom":"🔴","Na modrom":"🔵","Na oboch je rovnako":"⚖️"};
+    addPic(list,"math",q,ikona[spravna],spravna,nespravne.map(x=>[ikona[x],x]),"porovnávanie","ľahšia",vysvetlenie,
+      {druh:"taniere",obr:()=>tanieriky(a,b)});
   }
   // Geometria — každý tvar RAZ, bez nezmyselného prívlastku "(na papieri)/(na tabuli)".
   for(const x of shapes){
@@ -960,17 +1232,17 @@ function buildMathQuestions(){
   for(const [a,b,c,d] of rady){
     // typická chyba: dieťa zopakuje posledné číslo alebo pokračuje opačným smerom
     const w=wrongNums(d,[c,a,d+2],0,20);
-    addPic(list,"math",`Aké číslo nasleduje v rade ${a}, ${b}, ${c}?`,SVG_NUM,String(d),
-      [[SVG_NUM,String(w[0])],[SVG_NUM,String(w[1])]],"číselný rad","ľahšia",
-      `Čísla idú po sebe o jedno viac: ${a}, ${b}, ${c}, a potom ${d}.`);
+    addPic(list,"math",`Aké číslo nasleduje v rade ${a}, ${b}, ${c}?`,null,String(d),
+      [[null,String(w[0])],[null,String(w[1])]],"číselný rad","ľahšia",
+      `Čísla idú po sebe o jedno viac: ${a}, ${b}, ${c}, a potom ${d}.`,{obr:()=>pasik([a,b,c,"?"])});
   }
   const radyDolu=[[10,9,8,7],[8,7,6,5],[6,5,4,3],[15,14,13,12],[12,11,10,9]];
   for(const [a,b,c,d] of radyDolu){
     // najčastejšia chyba: dieťa si nevšimne, že rad klesá, a pripočíta
     const w=wrongNums(d,[c+1,c,d-2],0,20);
-    addPic(list,"math",`Aké číslo nasleduje v rade ${a}, ${b}, ${c}?`,SVG_NUM,String(d),
-      [[SVG_NUM,String(w[0])],[SVG_NUM,String(w[1])]],"číselný rad","stredná",
-      `Čísla idú po sebe o jedno menej: ${a}, ${b}, ${c}, a potom ${d}.`);
+    addPic(list,"math",`Aké číslo nasleduje v rade ${a}, ${b}, ${c}?`,null,String(d),
+      [[null,String(w[0])],[null,String(w[1])]],"číselný rad","stredná",
+      `Čísla idú po sebe o jedno menej: ${a}, ${b}, ${c}, a potom ${d}.`,{obr:()=>pasik([a,b,c,"?"])});
   }
 
   // Rady s väčším krokom — tie už treba naozaj prekuknúť, nestačí počítať po jednom.
@@ -980,9 +1252,9 @@ function buildMathQuestions(){
     const krok=Math.abs(b-a), dolu=b<a;
     // typická chyba: dieťa pokračuje po jednom alebo opačným smerom
     const w=wrongNums(d,[dolu?c-1:c+1,b,dolu?d-1:d+1],0,20);
-    addPic(list,"math",`Aké číslo nasleduje v rade ${a}, ${b}, ${c}?`,SVG_NUM,String(d),
-      [[SVG_NUM,String(w[0])],[SVG_NUM,String(w[1])]],"číselný rad","výzva",
-      `Čísla idú vždy o ${krokSlovom[krok]} ${dolu?"menej":"viac"}: ${a}, ${b}, ${c}, a potom ${d}.`);
+    addPic(list,"math",`Aké číslo nasleduje v rade ${a}, ${b}, ${c}?`,null,String(d),
+      [[null,String(w[0])],[null,String(w[1])]],"číselný rad","výzva",
+      `Čísla idú vždy o ${krokSlovom[krok]} ${dolu?"menej":"viac"}: ${a}, ${b}, ${c}, a potom ${d}.`,{obr:()=>pasik([a,b,c,"?"])});
   }
 
   // ===== PÁRNE / NEPÁRNE =====
@@ -993,16 +1265,16 @@ function buildMathQuestions(){
   for(const [ok,x,y] of parneSets){
     // Čísla v otázke idú vzostupne, aby poradie neprezradilo, ktoré je správne.
     const trojica=[ok,x,y].sort((p,q)=>p-q).join(", ");
-    addPic(list,"math",`Ktoré z týchto troch čísel je párne: ${trojica}?`,SVG_NUM,String(ok),
-      [[SVG_NUM,String(x)],[SVG_NUM,String(y)]],"párne a nepárne","ľahšia",
-      `${ok} je dvakrát ${ok/2}, preto je párne. Číslo ${x} ani ${y} sa na dve rovnaké skupiny rozdeliť nedá.`);
+    addPic(list,"math",`Ktoré z týchto troch čísel je párne: ${trojica}?`,null,String(ok),
+      [[null,String(x)],[null,String(y)]],"párne a nepárne","ľahšia",
+      `${ok} je dvakrát ${ok/2}, preto je párne. Číslo ${x} ani ${y} sa na dve rovnaké skupiny rozdeliť nedá.`,{uc:()=>dvojicky(ok)});
   }
   const neparneSets=[[5,2,8],[3,6,10],[9,4,12],[7,14,2],[11,6,16],[13,8,20],[15,10,4],[1,12,6],[17,14,8],[19,16,10]];
   for(const [ok,x,y] of neparneSets){
     const trojica=[ok,x,y].sort((p,q)=>p-q).join(", ");
-    addPic(list,"math",`Ktoré z týchto troch čísel je nepárne: ${trojica}?`,SVG_NUM,String(ok),
-      [[SVG_NUM,String(x)],[SVG_NUM,String(y)]],"párne a nepárne","ľahšia",
-      `${ok} sa na dve rovnaké skupiny rozdeliť nedá — vždy jedno zvýši, preto je nepárne. Číslo ${x} aj ${y} sa rozdeliť dá.`);
+    addPic(list,"math",`Ktoré z týchto troch čísel je nepárne: ${trojica}?`,null,String(ok),
+      [[null,String(x)],[null,String(y)]],"párne a nepárne","ľahšia",
+      `${ok} sa na dve rovnaké skupiny rozdeliť nedá — vždy jedno zvýši, preto je nepárne. Číslo ${x} aj ${y} sa rozdeliť dá.`,{uc:()=>dvojicky(ok)});
   }
 
   // ===== PENIAZE =====
@@ -1010,19 +1282,20 @@ function buildMathQuestions(){
                  [10,5,15],[10,2,12],[5,10,15],[10,10,20],[8,2,10],[6,4,10],[7,3,10],[10,1,11]];
   const eurTxt=n=>n===1?"1 euro":(n>=2&&n<=4?`${n} eurá`:`${n} eur`);
   for(const [a,b,r] of peniaze){
-    const w=wrongNums(r,[Math.abs(a-b),a,b],1,20);
-    addPic(list,"math",`Máš ${eurTxt(a)} a dostaneš ešte ${eurTxt(b)}. Koľko máš spolu?`,SVG_COIN,eurTxt(r),
-      [[SVG_COIN,eurTxt(w[0])],[SVG_COIN,eurTxt(w[1])]],"peniaze","stredná",
-      `${a} plus ${b} je ${r}.`);
+    // typická chyba: dieťa spočíta kusy namiesto hodnoty
+    const w=wrongNums(r,[rozmen(a).length+rozmen(b).length,Math.abs(a-b),a,b],1,20);
+    addPic(list,"math",`Máš ${eurTxt(a)} a dostaneš ešte ${eurTxt(b)}. Koľko máš spolu?`,null,eurTxt(r),
+      [[null,eurTxt(w[0])],[null,eurTxt(w[1])]],"peniaze","stredná",
+      `${a} plus ${b} je ${r}.`,{zobraz:"Spočítaj peniaze na obrázku. Koľko eur je to spolu?",obr:()=>peniazeHtml([a,b])});
   }
 
   // ===== DVOJNÁSOBKY (dobrý most k násobeniu) =====
   for(const n of [1,2,3,4,5,6,7,8,9,10]){
     // typická chyba: dieťa pripočíta len jedno jabĺčko alebo nechá pôvodný počet
     const w=wrongNums(n*2,[n+1,n,n*2+2],1,20);
-    addPic(list,"math",`Máš ${appleTxt(n)} a dostaneš ešte raz toľko. Koľko máš spolu jabĺčok?`,SVG_APPLE,String(n*2),
-      [[SVG_APPLE,String(w[0])],[SVG_APPLE,String(w[1])]],"dvojnásobky","stredná",
-      `Dvakrát ${n} je ${n} + ${n} = ${n*2}.`);
+    addPic(list,"math",`Máš ${appleTxt(n)} a dostaneš ešte raz toľko. Koľko máš spolu jabĺčok?`,null,String(n*2),
+      [[null,String(w[0])],[null,String(w[1])]],"dvojnásobky","stredná",
+      `Dvakrát ${n} je ${n} + ${n} = ${n*2}.`,{uc:()=>pocitadlo(n,"+",n)});
   }
 
   // ===== CHÝBAJÚCI SČÍTANEC =====
@@ -1031,20 +1304,28 @@ function buildMathQuestions(){
     const b=cel-a;
     // typická chyba: dieťa povie rovno celok alebo pôvodný počet namiesto rozdielu
     const w=wrongNums(b,[cel,a,cel+a],0,20);
-    addPic(list,"math",`Máš ${appleTxt(a)}. Koľko jabĺčok musíš pridať, aby si ich mala ${cel}?`,SVG_APPLE,String(b),
-      [[SVG_APPLE,String(w[0])],[SVG_APPLE,String(w[1])]],"chýbajúce číslo","stredná",
-      `${a} + ${b} = ${cel}, takže pridať treba ${b}.`);
+    addPic(list,"math",`Máš ${appleTxt(a)}. Koľko jabĺčok musíš pridať, aby si ich mala ${cel}?`,null,String(b),
+      [[null,String(w[0])],[null,String(w[1])]],"chýbajúce číslo","stredná",
+      `${a} + ${b} = ${cel}, takže pridať treba ${b}.`,
+      {obr:()=>`<div class="karta rovnica">${a} + <b class="hladam">?</b> = ${cel}</div>`,uc:()=>pocitadlo(a,"+",b)});
   }
 
   // ===== HODINY (celé hodiny) =====
-  const hodiny=[[3,"tri"],[5,"päť"],[7,"sedem"],[9,"deväť"],[10,"desať"],[12,"dvanásť"],[6,"šesť"],[8,"osem"]];
+  const hodiny=[[1,"jedna"],[2,"dve"],[4,"štyri"],[11,"jedenásť"],[3,"tri"],[5,"päť"],[7,"sedem"],[9,"deväť"],[10,"desať"],[12,"dvanásť"],[6,"šesť"],[8,"osem"]];
   const hTxt=n=>n===1?"1 hodina":(n>=2&&n<=4?`${n} hodiny`:`${n} hodín`);
   for(const [h,slovom] of hodiny){
     // typická chyba: dieťa prečíta veľkú ručičku (12) namiesto malej
     const w=wrongNums(h,[12,h+1,h-1],1,12);
-    addPic(list,"math",`Malá ručička ukazuje na ${h} a veľká na 12. Koľko je hodín?`,SVG_CLOCK,hTxt(h),
-      [[SVG_CLOCK,hTxt(w[0])],[SVG_CLOCK,hTxt(w[1])]],"hodiny","stredná",
-      `Keď veľká ručička ukazuje na dvanástku, je presne toľko hodín, na koľko ukazuje malá — teda ${slovom}.`);
+    addPic(list,"math",`Malá ručička ukazuje na ${h} a veľká na 12. Koľko je hodín?`,null,hTxt(h),
+      [[null,hTxt(w[0])],[null,hTxt(w[1])]],"hodiny","stredná",
+      `Keď veľká ručička ukazuje na dvanástku, je presne toľko hodín, na koľko ukazuje malá — teda ${slovom}.`,
+      {zobraz:"Koľko je hodín?",obr:()=>svgHodiny(h)});
+  }
+  // Naopak: k času nájsť ciferník. `tiche` — hlas by čítaním možností prezradil odpoveď.
+  for(const [h,x,y] of [[2,3,12],[4,8,5],[6,12,5],[8,4,7],[9,3,10],[11,10,12]]){
+    list.push({cat:"math",type:"pic",q:`Ktoré hodiny ukazujú ${hTxt(h)}?`,skill:"hodiny",diff:"výzva",tiche:true,
+      a:{hod:h,txt:hTxt(h)},w:[x,y].map(n=>({hod:n,txt:hTxt(n)})),
+      explain:`Veľká ručička je na dvanástke a malá ukazuje na ${h}. To je ${hTxt(h)}.`});
   }
 
   // ===== ROZKLAD ČÍSLA =====
@@ -1053,12 +1334,13 @@ function buildMathQuestions(){
     const w=wrongNums(b,[cel+a,cel,a],0,20);
     // Formulácia je zámerne iná než pri bežnom odčítaní, inak by sa obe otázky
     // považovali za tú istú a jedna by z banky ticho vypadla.
-    addPic(list,"math",`Rozdelila si ${appleTxt(cel)} — ${appleTxt(a)} si dala kamarátke a zvyšok si nechala. Koľko ti zostalo?`,SVG_APPLE,String(b),
-      [[SVG_APPLE,String(w[0])],[SVG_APPLE,String(w[1])]],"odčítanie","stredná",
+    addPic(list,"math",`Rozdelila si ${appleTxt(cel)} — ${appleTxt(a)} si dala kamarátke a zvyšok si nechala. Koľko ti zostalo?`,null,String(b),
+      [[null,String(w[0])],[null,String(w[1])]],"odčítanie","stredná",
       `${cel} − ${a} = ${b}.`);
   }
 
-  return uniqueByQ(list).slice(0,400);
+  dopolnPodlaOsnov(list);
+  return uniqueByQ(list).slice(0,600);
 }
 
 function buildGeneralQuestions(){
@@ -1196,8 +1478,8 @@ function buildGeneralQuestions(){
     ["Ktoré dve farby zmiešaš, aby si dostala oranžovú?",null,"Červenú a žltú",[[null,"Modrú a bielu"],[null,"Zelenú a čiernu"]],"hudba a umenie","Červená a žltá spolu dajú oranžovú."],
     ["Ako sa volá skupina ľudí, ktorí spolu spievajú?",null,"Zbor",[[null,"Orchester"],[null,"Publikum"]],"hudba a umenie","Zbor spieva, orchester hrá na nástrojoch a publikum počúva."],
 
-    ["Ktoré číslo je najväčšie: 12, 9 alebo 15?",SVG_NUM,"15",[[SVG_NUM,"12"],[SVG_NUM,"9"]],"logika","Pätnásť je viac ako dvanásť aj deväť.","stredná"],
-    ["Ktoré číslo je medzi číslami 14 a 16?",SVG_NUM,"15",[[SVG_NUM,"13"],[SVG_NUM,"17"]],"logika","Ideme po poradí: štrnásť, pätnásť, šestnásť.","stredná"],
+    ["Ktoré číslo je najväčšie: 12, 9 alebo 15?",null,"15",[[null,"12"],[null,"9"]],"logika","Pätnásť je viac ako dvanásť aj deväť.","stredná"],
+    ["Ktoré číslo je medzi číslami 14 a 16?",null,"15",[[null,"13"],[null,"17"]],"logika","Ideme po poradí: štrnásť, pätnásť, šestnásť.","stredná"],
     ["Ktoré z týchto zvierat NIE JE vták?","🦇","Netopier",[["🦉","Sova"],["🦆","Kačka"]],"logika","Netopier síce lieta, ale nemá perie a mláďatá kŕmi mliekom — je to cicavec."],
     ["Čo do skupiny NEPATRÍ: jablko, hruška, mrkva?","🥕","Mrkva",[["🍎","Jablko"],["🍐","Hruška"]],"logika","Jablko a hruška sú ovocie, mrkva je zelenina.","stredná"],
     ["Myš, pes a slon sa postavia od najmenšieho po najväčšieho. Kto bude v strede?","🐕","Pes",[["🐁","Myš"],["🐘","Slon"]],"logika","Myš je najmenšia, slon najväčší, takže pes stojí medzi nimi."],
@@ -1441,11 +1723,7 @@ function buildLetterQuestions(){
 function assignDifficulty(q){
   if(q.fixedDiff)return q.fixedDiff;   // otázka si náročnosť určila sama
   if(q.cat==="math"){
-    // matematika si drží vlastnú logiku podľa veľkosti čísel,
-    // najväčšie príklady posunieme na "výzvu"
-    const res=q.mathQ?q.mathQ.res:null;
-    // (len sčítanie — pri odčítaní by „výzvou" bolo aj 20 − 1)
-    if(res!==null&&q.skill==="sčítanie"&&res>15)return "výzva";
+    // matematika si náročnosť určuje priamo pri tvorbe otázky
     if(q.skill==="chýbajúce číslo")return "výzva";
     return q.diff||"stredná";
   }
@@ -1470,7 +1748,9 @@ function pomeryNarocnosti(count){
   const vyzvy=Math.max(1,Math.round((count-lahsie)*0.42));
   return {"ľahšia":lahsie,"stredná":Math.max(0,count-lahsie-vyzvy),"výzva":vyzvy};
 }
-function takeBalanced(pool,count){
+// Okruhy, ktoré sú nad rámec prvého ročníka — v jednom kvíze len na skúšku.
+const STROP_OKRUHU={"cez desiatku":1};
+function takeBalanced(pool,count,strop=Math.max(2,Math.ceil(count/4))){
   const groups={"ľahšia":[],"stredná":[],"výzva":[]};
   pool.forEach(q=>(groups[q.diff]||groups["stredná"]).push(q));
   const targets=pomeryNarocnosti(count);
@@ -1478,11 +1758,11 @@ function takeBalanced(pool,count){
   // vazenyShuffle uprednostní okruhy, ktoré dieťaťu dlhodobo nejdú
   // Z jedného okruhu najviac štvrtina skupiny (aspoň dve). Sčítaní je v banke
   // toľko, že bez stropu tvorili aj polovicu matematiky v jednom kvíze.
-  const strop=Math.max(2,Math.ceil(count/4)), pocty={};
+  const pocty={};
   const ber=(zoznam,kolko)=>{
     for(const q of zoznam){
       if(kolko<=0)break;
-      if((pocty[q.skill]||0)>=strop||picked.includes(q))continue;
+      if((pocty[q.skill]||0)>=(STROP_OKRUHU[q.skill]||strop)||picked.includes(q))continue;
       pocty[q.skill]=(pocty[q.skill]||0)+1;picked.push(q);kolko--;
     }
   };
@@ -1504,6 +1784,16 @@ function vyberPismena(kolko){
     .forEach(f=>zoznam.forEach(q=>{if(von.length<kolko&&!von.includes(q)&&f(q))von.push(q);}));
   return von;
 }
+// Porovnávanie čísel má v matematike isté miesto (v škole sa mu venujú najviac): tri
+// úlohy v celom kvíze, dve v krátkom, každá iného typu. Zvyšok je zmes ostatných
+// okruhov, najviac po dve — sčítaní je v banke toľko, že by inak vytlačili všetko.
+function takeMath(count){
+  const celyKviz=count>6,zoznam=vazenyShuffle(poolBySkill("math","porovnávanie")),von=[];
+  [q=>!von.some(x=>x.druh===q.druh),()=>true]
+    .forEach(f=>zoznam.forEach(q=>{if(von.length<(celyKviz?3:2)&&!von.includes(q)&&f(q))von.push(q);}));
+  const zvysok=QUESTIONS.filter(q=>q.cat==="math"&&q.skill!=="porovnávanie");
+  return [...von,...takeBalanced(zvysok,count-von.length,celyKviz?2:1)];
+}
 function takeGeneral(count){
   const safety=vazenyShuffle(poolBySkill("gen","bezpečnosť")).slice(0,count>6?2:1);
   // Písmená majú tiež isté miesto: tri v celom kvíze, dve v krátkom. Do zvyšku
@@ -1514,12 +1804,10 @@ function takeGeneral(count){
 }
 function poolBySkill(cat,skill){return QUESTIONS.filter(q=>q.cat===cat&&q.skill===skill);}
 function composeQuiz(){
-  const byCat={math:[],gen:[],ava:[]};
-  QUESTIONS.forEach(q=>byCat[q.cat].push(q));
-  vratene=new Set(chyby.slice(0,4));   // najstaršie chyby dostanú prednosť
+    vratene=new Set(chyby.slice(0,4));   // najstaršie chyby dostanú prednosť
   // Krátky kvíz je prvá polovica toho istého striedania: 6 / 6 / 3.
   const kratky=dlzka===15;
-  const picked=[...takeBalanced(byCat.math,kratky?6:QUIZ_MATH),...takeGeneral(kratky?6:QUIZ_GEN),...takeBalanced(byCat.ava,kratky?3:QUIZ_AVA)];
+  const picked=[...takeMath(kratky?6:QUIZ_MATH),...takeGeneral(kratky?6:QUIZ_GEN),...takeBalanced(QUESTIONS.filter(q=>q.cat==="ava"),kratky?3:QUIZ_AVA)];
   const queues={math:shuffle(picked.filter(q=>q.cat==="math")),gen:shuffle(picked.filter(q=>q.cat==="gen")),ava:shuffle(picked.filter(q=>q.cat==="ava"))};
   const pattern=["math","gen","math","ava","gen","math","gen","ava","math","gen","math","ava","gen","math","gen","ava","math","gen","math","gen","ava","math","gen","math","ava","gen","math","gen","math","ava"];
   return pattern.slice(0,dlzka).map(cat=>queues[cat].shift()).filter(Boolean);
@@ -1574,7 +1862,9 @@ function updBar(){
 }
 function updProgress(){
   const f=document.getElementById("qFill");
-  if(f&&questions.length)f.style.width=(cur/questions.length*100)+"%";
+  if(!f||!questions.length)return;
+  f.style.width=(cur/questions.length*100)+"%";
+  document.getElementById("iskra").style.setProperty("--p",cur/questions.length);
 }
 function updStats(){
   document.getElementById("score").textContent=score;
@@ -1638,7 +1928,7 @@ const CISLOVKY=["nula","jeden","dva","tri","štyri","päť","šesť","sedem","os
 // Jednotka a dvojka sa skloňujú podľa rodu slova, ktoré nasleduje:
 // „jedno jabĺčko", ale „jedna hodina"; „dve eurá", ale „dva dni".
 const ROD_STREDNY=/^(jab[lĺ]čk|eur|jabl[kč])/i;
-const ROD_ZENSKY=/^(hodin|minút|sekund|možnost|strán|stran|ruk|kock|noh|červen|zelen)/i;
+const ROD_ZENSKY=/^(hodin|desiatk|jednot|minút|sekund|možnost|strán|stran|ruk|kock|noh|červen|zelen)/i;
 const DESIATKY={20:"dvadsať",30:"tridsať",40:"štyridsať",50:"päťdesiat",
   60:"šesťdesiat",70:"sedemdesiat",80:"osemdesiat",90:"deväťdesiat",100:"sto"};
 function cisloSlovom(n,dalsie){
@@ -1805,7 +2095,7 @@ async function readFull(q,opts){
   if(stale())return;                 // dieťa medzitým odpovedalo
   try{
   const intro=voiceMode==="story" ? "Poďme do Pandory. " : "";
-  await new Promise(r=>spk(intro+(q.citaj||q.q)+(q.tiche?" Pozri sa na písmená a vyber.":""),r));
+  await new Promise(r=>spk(intro+(q.citaj||q.zobraz||q.q)+(q.tiche?(q.tvary?" Pozri sa na písmená a vyber.":" Pozri sa na obrázky a vyber."):""),r));
   if(stale())return;
   await ms(cfg.pause);
   if(stale())return;
@@ -2236,9 +2526,10 @@ function ikonaOdpovede(opt){
 function svgPismeno({c,pisane}){
   return `<svg class="pismo" viewBox="0 0 100 76" aria-hidden="true"><line x1="0" x2="100" y1="13" y2="13"/>${pisane?'<line x1="0" x2="100" y1="32" y2="32"/>':""}<line x1="0" x2="100" y1="52" y2="52"/><text x="50" y="52" class="${pisane?"pisane":"tlacene"}">${c}</text></svg>`;
 }
-function ukazPismeno(p){
-  const box=document.getElementById("pisBox");
-  box.innerHTML=p?svgPismeno(p):"";box.classList.toggle("show",!!p);
+// Obrázok nad odpoveďami: písmeno na papieriku alebo obrázok k matematike.
+function ukazObrazok(q){
+  const box=document.getElementById("pisBox"),html=q.ukaz?svgPismeno(q.ukaz):(q.obr?q.obr():"");
+  box.innerHTML=html;box.classList.toggle("show",!!html);
 }
 // Po odpovedi sa ukážu všetky štyri podoby vedľa seba — to je to, čo sa má naučiť.
 function styriPodoby(V){
@@ -2246,22 +2537,52 @@ function styriPodoby(V){
   return `<div class="pis-tvary">${[[V,false,"veľké tlačené"],[m,false,"malé tlačené"],[V,true,"veľké písané"],[m,true,"malé písané"]]
     .map(([c,pisane,n])=>`<div>${svgPismeno({c,pisane})}${n}</div>`).join("")}</div>`;
 }
-function makeBtn(opt,isMath){
+function makeBtn(opt){
   const b=document.createElement("button");b.className="ans-btn";
-  if(opt.pis){b.classList.add("tajne");b.innerHTML=`${svgPismeno(opt.pis)}<span class="a-txt">${opt.txt}</span>`;return b;}
-  if(isMath){
-    const n=opt.apples||0;const appleStr=jablcka(n);
-    b.innerHTML=`<span class="a-num">${n}</span><span class="a-apples">${appleStr}</span><span class="a-txt">${opt.txt}</span>`;
-  } else b.innerHTML=`${ikonaOdpovede(opt)}<span class="a-txt">${opt.txt}</span>`;
+  const obrazok=opt.pis?svgPismeno(opt.pis):(opt.hod?svgHodiny(opt.hod):"");
+  if(obrazok){b.classList.add("tajne");b.innerHTML=`${obrazok}<span class="a-txt">${opt.txt}</span>`;return b;}
+  if(opt.znak){b.innerHTML=`<span class="a-num">${opt.znak==="<"?"&lt;":opt.znak}</span><span class="a-txt">${opt.txt}</span>`;return b;}
+  // Číslo (aj „7 eur", „5 hodín" alebo „3, 8, 12") ukážeme veľkou číslicou. `.a-txt`
+  // zostáva v tlačidle skrytý — podľa neho sa hľadá správna a hlasom povedaná odpoveď.
+  const c=opt.img?null:/^(\d+(?:, \d+)*)(?: (\S+))?$/.exec(opt.txt);
+  if(c){
+    b.classList.add("cislo");
+    b.innerHTML=`<span class="a-num${c[1].includes(",")?" rad":""}">${c[1]}</span>${c[2]?`<span class="a-jedn">${c[2]}</span>`:""}<span class="a-txt">${opt.txt}</span>`;
+  }else b.innerHTML=`${ikonaOdpovede(opt)}<span class="a-txt">${opt.txt}</span>`;
   return b;
 }
-function showMath(m){
-  const box=document.getElementById("mathBox");box.style.display="block";const apStr=jablcka;
-  document.getElementById("mathRow").innerHTML=`<div class="m-group"><span class="m-num">${m.g1}</span><span class="m-apples">${apStr(m.g1)}</span></div><span class="m-sign">${m.sign}</span><div class="m-group"><span class="m-num">${m.g2}</span><span class="m-apples">${apStr(m.g2)}</span></div><span class="m-eq">= ?</span>`;
+// Príklad len číslami. Počítadlo je pomôcka na vyžiadanie; pri prechode cez desiatku
+// sa ukáže samo, lebo ten sa v prvom ročníku počíta ešte s pomôckou.
+function showMath(q){
+  const m=q.mathQ,sam=q.skill==="cez desiatku";
+  document.getElementById("mathBox").style.display="block";
+  document.getElementById("mathRow").innerHTML=`<span class="m-num">${m.g1}</span><span class="m-sign">${m.sign}</span><span class="m-num">${m.g2}</span><span class="m-eq">= ?</span>`;
+  document.getElementById("pomocBox").innerHTML="";
+  document.getElementById("pomocBtn").style.display="block";
+  if(sam)ukazPomoc();
+}
+function ukazPomoc(){
+  const m=questions[cur]&&questions[cur].mathQ;
+  if(!m)return;
+  document.getElementById("pomocBox").innerHTML=pocitadlo(m.g1,m.sign,m.g2);
+  document.getElementById("pomocBtn").style.display="none";
+}
+/* ISKIERKA — svetielko podľa semienka posvätného stromu. Letí po pruhu postupu,
+   teší sa zo správnej odpovede a pri chybe povzbudí. Nikdy sa nemračí. */
+function svgIskierka(nalada){
+  const usta=nalada==="radost"?'<path d="M25 37q7 9 14 0z" fill="#0f172a"/>':'<path d="M27 38q5 4 10 0" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/>';
+  const oci=nalada==="radost"?'<path d="M21 31q3-4 6 0M37 31q3-4 6 0" stroke="#0f172a" stroke-width="2.2" fill="none" stroke-linecap="round"/>':'<circle cx="24.5" cy="30" r="2.7" fill="#0f172a"/><circle cx="39.5" cy="30" r="2.7" fill="#0f172a"/><circle cx="25.5" cy="29" r=".9" fill="#fff"/><circle cx="40.5" cy="29" r=".9" fill="#fff"/>';
+  const vlakna=[[-26,14],[-15,5],[0,1],[15,5],[26,14]].map(([x,y])=>`<path class="pazurik" d="M32 22Q${32+x*.35} ${y+2} ${32+x} ${y}"/><circle cx="${32+x}" cy="${y}" r="2.4" fill="#a5f3fc"/>`).join("");
+  const srdce=nalada==="utecha"?'<path d="M50 46c-3-5-9-1-5 4l5 5 5-5c4-5-2-9-5-4z" fill="#fb7185"/>':"";
+  return `<svg class="iskierka" viewBox="0 0 64 60" aria-hidden="true"><circle class="ziara" cx="32" cy="33" r="26" fill="url(#iskraZiara)"/>${vlakna}<circle cx="32" cy="33" r="15" fill="#ecfeff"/><circle cx="21.5" cy="36" r="2.6" fill="#fda4af"/><circle cx="42.5" cy="36" r="2.6" fill="#fda4af"/>${oci}${usta}${srdce}</svg>`;
 }
 function hideMath(){document.getElementById("mathBox").style.display="none";}
 function getStage(n){let s=STAGES[0];for(const st of STAGES)if(n>=st.n)s=st;return s;}
-function showLearning(text){const box=document.getElementById("learnBox");box.innerHTML=`💡 ${text}`;const q=questions[cur];if(q&&q.tvary)box.innerHTML+=styriPodoby(q.tvary);box.classList.add("show");}
+function showLearning(text){const box=document.getElementById("learnBox");box.innerHTML=`💡 ${text}`;const q=questions[cur];if(q&&q.tvary)box.innerHTML+=styriPodoby(q.tvary);
+  if(q&&(q.uc||q.mathQ)){
+    box.innerHTML+=q.uc?q.uc():pocitadlo(q.mathQ.g1,q.mathQ.sign,q.mathQ.g2);
+    if(q.mathQ){document.getElementById("pomocBox").innerHTML="";document.getElementById("pomocBtn").style.display="none";}   // počítadlo stačí raz
+  }box.classList.add("show");}
 function clearLearning(){const box=document.getElementById("learnBox");box.textContent="";box.classList.remove("show");document.getElementById("badgeRow").innerHTML="";}
 function addBadge(label){
   if(earnedBadges.has(label))return;earnedBadges.add(label);
@@ -2284,17 +2605,17 @@ function renderQ(){
   document.getElementById("stageTxt").textContent=trening?"💪 Precvičujeme chyby":getStage((cur+1)*30/questions.length).lbl;
   document.getElementById("catTxt").innerHTML=q.tvary?'<span class="cat-label cat-gen">🔤 Písmená</span>':(CAT_LABELS[q.cat]||"");
   document.getElementById("diffTxt").textContent=trening?"💪 bez bodov":(DIFF_BADGE[q.diff]||"");
-  document.getElementById("qText").textContent=q.q;
+  document.getElementById("qText").textContent=q.zobraz||q.q;
   document.getElementById("feedback").textContent="";document.getElementById("feedback").className="feedback";
   document.getElementById("nextBtn").className="next-btn";document.getElementById("voiceStat").textContent="";setNR("");
   document.getElementById("qNum").textContent=cur+1;document.getElementById("qTot").textContent=questions.length;
   updStats();updProgress();
-  const isMath=q.type==="math";if(isMath)showMath(q.mathQ);else hideMath();ukazPismeno(q.ukaz);
+  if(q.mathQ)showMath(q);else hideMath();ukazObrazok(q);
   const opts=shuffle([{...q.a,correct:true},...q.w.map(x=>({...x,correct:false}))]);
   const grid=document.getElementById("ansGrid");grid.innerHTML="";grid.className="ans-grid"+(opts.length>3?" two-col":"");
   opts.forEach((opt,i)=>{
-    const b=makeBtn(opt,isMath);
-    b.setAttribute("aria-label",opt.pis?`Možnosť ${i+1}`:`Možnosť ${i+1}: ${opt.txt}`);
+    const b=makeBtn(opt);
+    b.setAttribute("aria-label",opt.pis||opt.hod?`Možnosť ${i+1}`:`Možnosť ${i+1}: ${opt.txt}`);
     b.addEventListener("click",()=>pickAnswer(b,opt,opt.correct,q));
     grid.appendChild(b);
   });
@@ -2341,6 +2662,7 @@ const ENCOURAGE=[
   "To nevadí, dôležité je skúšať.",
   "Nesmúť, každý sa občas pomýli."
 ];
+const PRAISE_PISANIE=["Krásne písmenko!","To je pekné písmenko!","Výborne, napísala si ho celé!","Šikovná ruka! Pekne napísané."];
 let lastPraise=-1, lastEncourage=-1, lastStreakPraise=-1;
 function pickMsg(pool,lastRef){
   if(pool.length<2) return {txt:pool[0],idx:0};
@@ -2367,7 +2689,7 @@ function pickAnswer(btn,opt,isCorrect,q){
     const useStreak = streak>=3;
     const m=pickMsg(useStreak?PRAISE_STREAK:PRAISE, useStreak?lastStreakPraise:lastPraise);
     if(useStreak) lastStreakPraise=m.idx; else lastPraise=m.idx;
-    fb.innerHTML=`⭐ ${m.txt} ⭐`;fb.className="feedback fb-ok";
+    fb.innerHTML=`${svgIskierka("radost")}⭐ ${m.txt} ⭐`;fb.className="feedback fb-ok";
     showLearning(q.explain);
     if(!trening){
       // V krátkom kvíze odkryje jedna odpoveď dva dieliky, aby sa obrázok zaplnil.
@@ -2379,7 +2701,7 @@ function pickAnswer(btn,opt,isCorrect,q){
   }else{
     btn.classList.add("wrong");wrong++;streak=0;wrongByQ.push({q:q.q,cat:q.cat,skill:q.skill,yourAns:opt.txt,correct:q.a.txt,explain:q.explain});
     const m=pickMsg(ENCOURAGE,lastEncourage);lastEncourage=m.idx;
-    fb.innerHTML=`💛 ${m.txt}<br><small>Správne je: ${q.a.txt}</small>`;fb.className="feedback fb-bad";
+    fb.innerHTML=`${svgIskierka("utecha")}💛 ${m.txt}<br><small>Správne je: ${q.a.txt}</small>`;fb.className="feedback fb-bad";
     showLearning(q.explain);
     vysvetlenie=`${m.txt} Správna odpoveď je ${q.a.txt}. ${q.explain}`;
   }
@@ -2457,6 +2779,40 @@ function showEndTrening(){
   const mojaEpocha=ttsEpoch;
   setTimeout(()=>{if(mojaEpocha===ttsEpoch)spk(`${title} Správne odpovede: ${corr} z ${total}.`);},500);
 }
+/* OSLAVA — k odkrytému obrázku priletia svetielka a obrázok sa rozžiari.
+   Len za dohraný kvíz. Kto má v telefóne vypnuté animácie, uvidí len obrázok. */
+function oslava(){
+  const stare=document.getElementById("oslava");if(stare)stare.remove();
+  const ciel=[document.getElementById("endImg"),document.getElementById("puzGrid")].find(x=>x.offsetParent!==null);
+  if(!ciel)return;
+  ciel.classList.remove("rozziar");void ciel.offsetWidth;ciel.classList.add("rozziar");
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const cv=document.createElement("canvas"),ctx=cv.getContext("2d"),dpr=Math.min(window.devicePixelRatio||1,2);
+  if(!ctx)return;
+  cv.id="oslava";cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;document.body.appendChild(cv);ctx.scale(dpr,dpr);
+  const nah=(a,b)=>a+Math.random()*(b-a);
+  const svetla=[...Array(46)].map((_,i)=>{
+    const u=nah(0,6.283),d=Math.max(innerWidth,innerHeight)*.7;
+    return {x0:innerWidth/2+Math.cos(u)*d,y0:innerHeight/2+Math.sin(u)*d,cx:nah(0,innerWidth),cy:nah(0,innerHeight),
+      kx:nah(0,1),ky:nah(0,1),start:i*28,h:[190,165,45,320][i%4],r:nah(2.5,5)};
+  });
+  const zaciatok=performance.now(),DLZKA=4600;
+  (function kresli(){
+    const t=performance.now()-zaciatok;
+    // Nová hra oslavu ukončí, aby svetielka nelietali nad prvou otázkou.
+    if(t>DLZKA||quizRunning){cv.remove();return;}
+    ctx.clearRect(0,0,innerWidth,innerHeight);
+    const b=ciel.getBoundingClientRect();         // obrázok sa môže posunúť rolovaním
+    svetla.forEach(p=>{
+      const k=Math.min(1,Math.max(0,(t-p.start)/1700)),e=1-Math.pow(1-k,3),i=1-e;
+      const x=i*i*p.x0+2*i*e*p.cx+e*e*(b.left+b.width*p.kx),y=i*i*p.y0+2*i*e*p.cy+e*e*(b.top+b.height*p.ky);
+      ctx.globalAlpha=k<=0?0:Math.max(0,Math.min(1,(DLZKA-t)/900))*(.6+.4*Math.sin(t/160+p.start));
+      ctx.fillStyle=`hsl(${p.h},95%,78%)`;ctx.shadowBlur=16;ctx.shadowColor=`hsl(${p.h},100%,65%)`;
+      ctx.beginPath();ctx.arc(x,y,p.r,0,6.284);ctx.fill();
+    });
+    requestAnimationFrame(kresli);
+  })();
+}
 function showEnd(){
   quizRunning=false;
   document.body.classList.add("hotovo");
@@ -2473,6 +2829,7 @@ function showEnd(){
   ulozHistoriu();
   // Obrázok do albumu je len za dohraný kvíz, nie za tlačidlo Koniec.
   const doAlbumu=answeredLog.length>=questions.length&&pridajDoAlbumu(AVATAR_IMAGES[imgIdx]);
+  if(answeredLog.length>=questions.length)setTimeout(()=>{if(!quizRunning)oslava();},350);
   document.getElementById("endAlbum").textContent=doAlbumu?"✨ Nový obrázok v tvojom albume!":"";
   let stars="⭐",trophy="🌟",title="Dobrý tréning";
   if(p>=90){stars="⭐⭐⭐";trophy="🏆";title="Fantastické!";}else if(p>=75){stars="⭐⭐";trophy="🥈";title="Veľmi dobrá práca";}else if(p>=55){stars="⭐";trophy="🎉";title="Pekný pokus";}else{trophy="💪";title="Ešte potrénujeme";}
@@ -2737,8 +3094,100 @@ function otvorAlbum(){
   document.getElementById("album").classList.add("show");
   document.getElementById("albumZavri").focus();
 }
+/* PÍSANIE PRSTOM
+   Dieťa prechádza prstom po bledom písanom písmene na linajkách. Nie je to skúška:
+   žiadne body ani „zle". Keď prejde väčšinu písmena, pochválime ho; kým nie,
+   appka mlčí. Smer a poradie ťahov nekontroluje — to vie ukázať len rodič. */
+let pisPismeno="A",pisVelke=true,pisTahy=[],pisHotove=new Set(),pisMaska=null;
+const PIS_HRUBKA=6;                    // v jednotkách plochy 100 × 76
+function otvorPisanie(){
+  stopSpeech();stopRecog();
+  const rad=document.getElementById("pismenaRad");rad.innerHTML="";
+  Object.keys(PISMENA).forEach(V=>{
+    const b=document.createElement("button");b.textContent=V;b.dataset.pismeno=V;b.setAttribute("aria-label",`Písmeno ${V}`);
+    b.addEventListener("click",()=>{pisPismeno=V;zacniPismeno(true);});rad.appendChild(b);
+  });
+  document.getElementById("pisanie").classList.add("show");
+  document.getElementById("pisanieZavri").focus();
+  // Písmo je vložené v stránke, ale plátno ho pozná až po načítaní.
+  const kresli=()=>zacniPismeno(true);
+  if(document.fonts&&document.fonts.load)document.fonts.load("40px PisanePismo","Aa").then(kresli,kresli);else kresli();
+}
+function zavriPisanie(){
+  const d=document.getElementById("pisanie");
+  if(!d.classList.contains("show"))return;
+  d.classList.remove("show");stopSpeech();
+}
+function posunPismeno(o){
+  const v=Object.keys(PISMENA);pisPismeno=v[(v.indexOf(pisPismeno)+o+v.length)%v.length];zacniPismeno(true);
+}
+function zmenTvar(){pisVelke=!pisVelke;zacniPismeno(true);}
+function pisZnak(){return pisVelke?pisPismeno:pisPismeno.toLowerCase();}
+function zacniPismeno(povedz){
+  pisTahy=[];pisMaska=null;
+  document.getElementById("pisanieSprava").textContent="";
+  document.getElementById("pisanieTvar").textContent=pisVelke?`Malé ${pisPismeno.toLowerCase()}`:`Veľké ${pisPismeno}`;
+  ukazPisRad();kresliPlatno();
+  if(povedz===true)spk(`Napíš ${pisVelke?"veľké":"malé"} písané „${pisZnak()}“.`);
+}
+function ukazPisRad(){
+  document.querySelectorAll("#pismenaRad button").forEach(b=>{
+    const V=b.dataset.pismeno;
+    b.classList.toggle("active",V===pisPismeno);
+    b.classList.toggle("hotove",pisHotove.has(V)&&pisHotove.has(V.toLowerCase()));
+  });
+}
+function pisText(ctx,m){ctx.font=`${40*m}px PisanePismo`;ctx.textAlign="center";ctx.fillText(pisZnak(),50*m,52*m);}
+function pisCiary(ctx,m){
+  ctx.lineWidth=PIS_HRUBKA*m;ctx.lineCap=ctx.lineJoin="round";
+  pisTahy.forEach(t=>{ctx.beginPath();t.forEach(([x,y],i)=>i?ctx.lineTo(x*m,y*m):ctx.moveTo(x*m,y*m));if(t.length===1)ctx.lineTo(t[0][0]*m+.1,t[0][1]*m);ctx.stroke();});
+}
+function kresliPlatno(){
+  const cv=document.getElementById("platno"),sir=cv.clientWidth;
+  if(!sir)return;
+  const w=Math.round(sir*Math.min(window.devicePixelRatio||1,2)),h=Math.round(w*.76),m=w/100,ctx=cv.getContext("2d");
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle="#93c5fd";ctx.lineWidth=.6*m;
+  [13,32,52].forEach(y=>{ctx.beginPath();ctx.moveTo(0,y*m);ctx.lineTo(w,y*m);ctx.stroke();});
+  ctx.fillStyle="#cbd5e1";pisText(ctx,m);
+  ctx.strokeStyle="rgba(8,145,178,.78)";pisCiary(ctx,m);
+}
+// Aká časť písmena je už prejdená. Počíta sa na malom plátne, aby to nebrzdilo.
+function pisPokrytie(){
+  const M=2,W=100*M,H=76*M,data=f=>{const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");f(x);return x.getImageData(0,0,W,H).data;};
+  if(!pisMaska)pisMaska=data(x=>pisText(x,M));
+  const t=data(x=>pisCiary(x,M));
+  let vsetko=0,prejdene=0;
+  for(let i=3;i<t.length;i+=4)if(pisMaska[i]>110){vsetko++;if(t[i]>60)prejdene++;}
+  return vsetko?prejdene/vsetko:0;
+}
+(function(){
+  const cv=document.getElementById("platno");let prst=null;
+  const bod=e=>{const b=cv.getBoundingClientRect();return [(e.clientX-b.left)/b.width*100,(e.clientY-b.top)/b.height*76];};
+  cv.addEventListener("pointerdown",e=>{
+    if(prst!==null)return;               // dlaň položená na displeji nesmie čmárať
+    prst=e.pointerId;try{cv.setPointerCapture(prst);}catch(_){}
+    pisTahy.push([bod(e)]);kresliPlatno();e.preventDefault();
+  });
+  cv.addEventListener("pointermove",e=>{
+    if(e.pointerId!==prst)return;
+    (e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents():[e]).forEach(x=>pisTahy[pisTahy.length-1].push(bod(x)));
+    kresliPlatno();
+  });
+  const koniec=e=>{
+    if(e.pointerId!==prst)return;
+    prst=null;
+    if(document.getElementById("pisanieSprava").textContent||pisPokrytie()<.85)return;
+    pisHotove.add(pisZnak());ukazPisRad();
+    const m=PRAISE_PISANIE[Math.floor(Math.random()*PRAISE_PISANIE.length)];
+    document.getElementById("pisanieSprava").textContent=`⭐ ${m}`;spk(m);
+  };
+  ["pointerup","pointercancel","lostpointercapture"].forEach(n=>cv.addEventListener(n,koniec));
+  addEventListener("resize",()=>{if(document.getElementById("pisanie").classList.contains("show"))kresliPlatno();});
+})();
 function zavriAlbum(){document.getElementById("album").classList.remove("show");}
-document.addEventListener("keydown",e=>{if(e.key==="Escape")zavriAlbum();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){zavriAlbum();zavriPisanie();}});
 
 function setDlzka(n){dlzka=n;ukazDlzku();ulozNastavenia();}
 function ukazDlzku(){
@@ -2860,6 +3309,7 @@ window.addEventListener("load",()=>{
   // Až ten dotyk povolí prehliadaču prehrať hlas (Safari na iPhone inak mlčí).
   nacitajNastavenia();
   ukazVypinacMic();ukazAlbumPocet();
+  document.getElementById("gateIskra").innerHTML=svgIskierka("pokoj");document.getElementById("iskra").innerHTML=svgIskierka("pokoj");
   primeVoices();
   const ulozene=loadState();
   // v nastaveniach vyznač, ktorý režim mikrofónu je zapnutý
