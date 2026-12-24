@@ -98,6 +98,11 @@ body::after{
    zostáva jediné tlačidlo, to hlasové, ktoré je hlavná akcia. */
 .ctrl-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;
   max-width:760px;margin:0 auto 6px}
+/* Na telefóne dva riadky (nastavenia hore, hra pod nimi), na širokej obrazovke jeden. */
+@media(min-width:761px){
+  .ovladanie{display:flex;justify-content:center;gap:6px}
+  .ovladanie .ctrl-row{margin:0 0 6px;flex-wrap:nowrap}
+}
 .btn{border:1.5px solid rgba(125,211,252,.28);border-radius:13px;padding:8px 13px;
   font-family:var(--font);font-weight:800;font-size:clamp(.76rem,2.5vw,.88rem);
   cursor:pointer;color:#dbeafe;
@@ -109,6 +114,9 @@ body::after{
 .btn:active{transform:scale(.96)}
 .btn-audio{border-color:rgba(56,189,248,.5);color:#bae6fd}
 .btn-audio.off{border-color:rgba(148,163,184,.4);color:#94a3b8;filter:saturate(.5)}
+.btn-mic{border-color:rgba(167,139,250,.6);color:#ddd6fe}
+.btn-mic.off{border-color:rgba(148,163,184,.4);color:#94a3b8;filter:saturate(.5)}
+.btn-album{border-color:rgba(251,191,36,.5);color:#fde68a;margin-top:12px}
 .btn-voice{background:linear-gradient(135deg,#0e7490,#6d28d9);
   border-color:rgba(167,139,250,.65);color:#fff;font-size:clamp(.8rem,2.7vw,.95rem);
   box-shadow:0 5px 16px rgba(109,40,217,.4),inset 0 1px 0 rgba(233,213,255,.25)}
@@ -383,6 +391,14 @@ body::after{
 .progress-mini{height:8px;border-radius:999px;background:rgba(15,23,42,.9);overflow:hidden;margin-top:5px}
 .progress-mini span{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#38bdf8,#fbbf24)}
 
+.end-akcie{text-align:center;margin-bottom:16px}
+.end-album{text-align:center;font-family:var(--font);font-weight:900;color:#fde68a;font-size:.95rem}
+.restart-btn.btn-trening{background:linear-gradient(135deg,#fbbf24,#fb923c);color:#431407;
+  box-shadow:0 8px 20px rgba(251,146,60,.35)}
+/* Po precvičovaní chýb nemajú prehľady kvízu čo ukázať. */
+.end-wrap.trening .len-kviz{display:none}
+body.trening #skipBtn,body.trening .puz-bar-wrap{display:none}
+
 /* star row */
 .stars{font-size:2rem;text-align:center;margin:6px 0}
 
@@ -391,7 +407,28 @@ body::after{
    hlas. Preto sa kvíz spustí až po stlačení tlačidla — vtedy sa zároveň
    „odomkne" čítanie nahlas. */
 .gate{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
-  padding:18px;background:linear-gradient(180deg,rgba(2,6,23,.93),rgba(8,47,73,.95))}
+  padding:18px;background:linear-gradient(180deg,rgba(2,6,23,.93),rgba(8,47,73,.95));overflow-y:auto}
+.gate-card{margin:auto}
+.dlzka-row{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:13px}
+.dlzka-row .sp-btn{padding:7px 13px;font-weight:800}
+
+/* ── ALBUM ── */
+.album{position:fixed;inset:0;z-index:70;display:none;padding:14px;overflow-y:auto;
+  background:linear-gradient(180deg,rgba(2,6,23,.95),rgba(8,47,73,.97))}
+.album.show{display:flex}
+.album-card{max-width:760px;width:100%;margin:auto;
+  background:linear-gradient(180deg,rgba(8,47,73,.9),rgba(2,6,23,.95));
+  border:1.5px solid rgba(125,211,252,.4);border-radius:22px;padding:15px}
+.album-hlava{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.album-hlava h2{font-family:var(--font);font-size:1.25rem;color:#ecfeff}
+.album-card p{color:#bae6fd;font-size:.88rem;margin:7px 0 11px;line-height:1.45}
+.album-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.album-ks{aspect-ratio:4/3;border-radius:12px;border:1.5px solid rgba(125,211,252,.4);
+  background:rgba(2,6,23,.7) center/cover no-repeat;cursor:pointer;padding:0}
+.album-ks.zamknuty{display:flex;align-items:center;justify-content:center;cursor:default;
+  border-style:dashed;border-color:rgba(148,163,184,.35);color:#64748b;font-size:1.4rem;font-weight:900}
+.album-velky{display:none;width:100%;max-height:62vh;object-fit:contain;border-radius:14px;margin-bottom:11px;cursor:pointer}
+.album-velky.show{display:block}
 .gate.hidden{display:none}
 .gate-card{max-width:440px;width:100%;text-align:center;
   background:linear-gradient(180deg,rgba(8,47,73,.9),rgba(2,6,23,.95));
@@ -406,7 +443,8 @@ body::after{
   font-size:1rem;padding:12px 26px;margin-top:9px;box-shadow:0 8px 20px rgba(56,189,248,.35)}
 
 /* ── ODMENA NA KONCI: celý odkrytý obrázok ── */
-.end-img{width:100%;max-width:420px;margin:0 auto 10px;display:block;border-radius:16px;
+/* Výška je obmedzená — obrázky na výšku by inak odtlačili tlačidlá pod okraj. */
+.end-img{width:auto;max-width:100%;max-height:36vh;margin:0 auto 10px;display:block;border-radius:16px;
   border:1.5px solid rgba(125,211,252,.4);box-shadow:0 14px 34px rgba(0,0,0,.55)}
 /* Na širokej obrazovke je odkryté puzzle hneď vedľa — ten istý obrázok
    dvakrát vedľa seba pôsobí ako chyba. */
@@ -457,6 +495,11 @@ body.hotovo .ctrl-row,body.hotovo #cfgWrap,body.hotovo .pill-vedlajsi{display:no
     <p>Stlač tlačidlo a kvíz sa ti začne čítať nahlas.<br>Za každú správnu odpoveď sa rozžiari kúsok obrázka z Pandory.</p>
     <button class="gate-btn" id="gateStart" onclick="novaHra()">▶️ Začíname!</button>
     <button class="gate-btn secondary" id="gateResume" style="display:none" onclick="startResume()">↩️ Pokračovať v rozohranom kvíze</button>
+    <div class="dlzka-row">
+      <button class="sp-btn" data-dlzka="15" onclick="setDlzka(15)">⚡ Krátky · 15</button>
+      <button class="sp-btn" data-dlzka="30" onclick="setDlzka(30)">🌳 Celý · 30 otázok</button>
+    </div>
+    <button class="btn btn-album" onclick="otvorAlbum()">📖 Môj album <span class="album-pocet"></span></button>
   </div>
 </div>
 
@@ -476,12 +519,17 @@ body.hotovo .ctrl-row,body.hotovo #cfgWrap,body.hotovo .pill-vedlajsi{display:no
 </div>
 
 <!-- CONTROLS -->
+<div class="ovladanie">
 <div class="ctrl-row">
-  <button class="btn btn-audio" id="audioBtn" onclick="toggleAudio()">🔊 Hlas: ZAP</button>
+  <button class="btn btn-audio" id="audioBtn" onclick="toggleAudio()">🔊 Čítanie: ZAP</button>
+  <button class="btn btn-mic" id="micBtn" onclick="toggleMic()">🎤 Mikrofón: ZAP</button>
+  <button class="btn btn-cfg" id="cfgBtn" onclick="toggleCfg()" aria-label="Nastavenia">⚙️</button>
+</div>
+<div class="ctrl-row">
   <button class="btn btn-voice" id="voiceBtn" onclick="toggleVoiceInput()">🎤 Hovor!</button>
   <button class="btn btn-repeat" onclick="doRepeat()">🔁 Znova</button>
   <button class="btn btn-skip" id="skipBtn" onclick="confirmClick('skipBtn',skipQuestion)">⏭️ Preskočiť (5)</button>
-  <button class="btn btn-cfg" id="cfgBtn" onclick="toggleCfg()" aria-label="Nastavenia">⚙️</button>
+</div>
 </div>
 
 <!-- SPEED -->
@@ -580,17 +628,38 @@ body.hotovo .ctrl-row,body.hotovo #cfgWrap,body.hotovo .pill-vedlajsi{display:no
       <div class="end-score-big" id="endScore"></div>
       <!-- Odmena: celý obrázok z Pandory, aj keď sa nepodarilo odkryť všetky dieliky -->
       <img class="end-img" id="endImg" alt="Odkrytý obrázok z Pandory">
-      <div class="end-card" id="endStrong"></div>
-      <div class="end-card" id="endWeak"></div>
-      <div class="end-card" id="endHistory"></div>
+      <!-- Tlačidlá sú hneď pod odmenou. Predtým bolo „Hrať znova" až pod všetkými
+           prehľadmi pre rodiča a dieťa ho muselo hľadať.
+           Dvojklik tu netreba — na konci hry sa nedá nič pokaziť. -->
+      <div class="end-album" id="endAlbum"></div>
+      <div class="end-akcie">
+        <button class="restart-btn btn-trening" id="treningBtn" onclick="startTrening()">💪 Precvičiť chyby</button>
+        <button class="restart-btn" id="restartBtn" onclick="resetGame()">🔄 Hrať znova!</button>
+        <div class="dlzka-row">
+          <button class="sp-btn" data-dlzka="15" onclick="setDlzka(15)">⚡ Krátky · 15</button>
+          <button class="sp-btn" data-dlzka="30" onclick="setDlzka(30)">🌳 Celý · 30 otázok</button>
+        </div>
+        <button class="btn btn-album" onclick="otvorAlbum()">📖 Môj album <span class="album-pocet"></span></button>
+      </div>
+      <div class="end-card len-kviz" id="endCheer"></div>
+      <div class="end-card len-kviz" id="endStrong"></div>
+      <div class="end-card len-kviz" id="endWeak"></div>
+      <div class="end-card len-kviz" id="endHistory"></div>
       <div class="end-card" id="endAdvice"></div>
-      <div class="end-card" id="endCheer"></div>
-      <!-- Tu už dvojklik netreba — na konci hry sa nedá nič pokaziť. -->
-      <button class="restart-btn" id="restartBtn" onclick="resetGame()">🔄 Hrať znova!</button>
     </div>
 
   </div>
 </div><!-- /shell -->
+
+<!-- ALBUM — odmena za dohrané kvízy -->
+<div class="album" id="album" role="dialog" aria-modal="true" aria-label="Môj album">
+  <div class="album-card">
+    <div class="album-hlava"><h2>📖 Môj album</h2><button class="btn" id="albumZavri" onclick="zavriAlbum()">✕ Zavrieť</button></div>
+    <p id="albumTxt"></p>
+    <img class="album-velky" id="albumVelky" alt="" onclick="this.classList.remove('show')">
+    <div class="album-grid" id="albumGrid"></div>
+  </div>
+</div>
 
 <script>
 // ════════════════════════════════════════════════
@@ -627,6 +696,10 @@ const STAGES=[
   {n:24,lbl:"🌳 Ochrankyňa Pandory"},{n:28,lbl:"🔥 Finále"},
 ];
 
+// Celý kvíz má 30 otázok, krátky 15 — šesťročné dieťa pri tridsiatich otázkach
+// čítaných nahlas ku koncu stráca pozornosť.
+let dlzka=30;
+let trening=false;    // precvičujú sa chyby z práve dohraného kvízu
 const SKIP_LIMIT=5;   // koľkokrát sa dá preskočiť otázku v jednom kvíze
 let skipsLeft=SKIP_LIMIT;
 let questions=[], cur=0, score=0, corr=0, wrong=0, streak=0, bestStreak=0,
@@ -646,6 +719,10 @@ let micPreruseny=false;      // počúvanie prerušilo odchod z appky
 const MA_HLAS="speechSynthesis" in window&&typeof SpeechSynthesisUtterance!=="undefined";
 const MA_MIC=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
 if(!MA_HLAS)audioOn=false;
+let micZap=true;             // hlavný vypínač hlasových odpovedí a povelov
+// Všetko, čo súvisí s počúvaním, sa pýta tejto funkcie — nie priamo MA_MIC.
+function micMoze(){return MA_MIC&&micZap;}
+let citaVysvetlenie=false;   // práve znie vysvetlenie po odpovedi
 // Koľkokrát sa mikrofón po dočítaní zapol sám bez toho, aby dieťa niečo povedalo.
 // Po druhom prázdnom pokuse už čakáme na stlačenie tlačidla, aby mikrofón
 // nebežal donekonečna.
@@ -664,7 +741,7 @@ let ttsEpoch=0;
 function stopSpeech(){
   ttsEpoch++;
   try{speechSynthesis.cancel();}catch(e){}
-  speaking=false;
+  speaking=false;citaVysvetlenie=false;
 }
 // Skutočné objekty možností aktuálnej otázky. Predtým sa pri „Znova"
 // skladali nanovo z HTML, čím sa stratil príznak `correct` — správna
@@ -675,7 +752,9 @@ let quizRunning=false;       // beží hra? (bráni ovládaniu pred spustením)
 const SAVE_KEY="avatarQuizStav";
 const HIST_KEY="avatarQuizHistoria";
 const VIDENE_KEY="avatarQuizVidene";       // naposledy položené otázky
-const NASTAV_KEY="avatarQuizNastavenia";   // tempo, štýl a zapnutie hlasu
+const NASTAV_KEY="avatarQuizNastavenia";   // tempo, štýl a zapnutie hlasu, mikrofón, dĺžka
+const CHYBY_KEY="avatarQuizChyby";         // otázky, ktoré sa majú vrátiť
+const ALBUM_KEY="avatarQuizAlbum";         // obrázky z dohraných kvízov
 
 // Vlastné SVG ikony geometrických tvarov — konzistentné vo všetkých prehliadačoch
 // (na rozdiel od emoji, ktoré sa medzi telefónmi líšia). Farby ladia s paletou appky.
@@ -1328,13 +1407,18 @@ function takeBalanced(pool,count){
       pocty[q.skill]=(pocty[q.skill]||0)+1;picked.push(q);kolko--;
     }
   };
+  // Chyby z minula majú miesto isté — uberú z počtu otázok rovnakej náročnosti.
+  pool.filter(q=>vratene.has(q.q)).slice(0,count).forEach(q=>{
+    picked.push(q);pocty[q.skill]=(pocty[q.skill]||0)+1;
+    if(targets[q.diff]>0)targets[q.diff]--;
+  });
   Object.keys(targets).forEach(k=>ber(vazenyShuffle(groups[k]),targets[k]));
   if(picked.length<count)ber(vazenyShuffle(pool),count-picked.length);
   if(picked.length<count)picked.push(...vazenyShuffle(pool.filter(q=>!picked.includes(q))).slice(0,count-picked.length));
   return picked.slice(0,count);
 }
 function takeGeneral(count){
-  const safety=vazenyShuffle(poolBySkill("gen","bezpečnosť")).slice(0,2);
+  const safety=vazenyShuffle(poolBySkill("gen","bezpečnosť")).slice(0,count>6?2:1);
   const restPool=QUESTIONS.filter(q=>q.cat==="gen"&&q.skill!=="bezpečnosť"&&!safety.includes(q));
   return [...safety,...takeBalanced(restPool,count-safety.length)].slice(0,count);
 }
@@ -1342,10 +1426,13 @@ function poolBySkill(cat,skill){return QUESTIONS.filter(q=>q.cat===cat&&q.skill=
 function composeQuiz(){
   const byCat={math:[],gen:[],ava:[]};
   QUESTIONS.forEach(q=>byCat[q.cat].push(q));
-  const picked=[...takeBalanced(byCat.math,QUIZ_MATH),...takeGeneral(QUIZ_GEN),...takeBalanced(byCat.ava,QUIZ_AVA)];
+  vratene=new Set(chyby.slice(0,4));   // najstaršie chyby dostanú prednosť
+  // Krátky kvíz je prvá polovica toho istého striedania: 6 / 6 / 3.
+  const kratky=dlzka===15;
+  const picked=[...takeBalanced(byCat.math,kratky?6:QUIZ_MATH),...takeGeneral(kratky?6:QUIZ_GEN),...takeBalanced(byCat.ava,kratky?3:QUIZ_AVA)];
   const queues={math:shuffle(picked.filter(q=>q.cat==="math")),gen:shuffle(picked.filter(q=>q.cat==="gen")),ava:shuffle(picked.filter(q=>q.cat==="ava"))};
   const pattern=["math","gen","math","ava","gen","math","gen","ava","math","gen","math","ava","gen","math","gen","ava","math","gen","math","gen","ava","math","gen","math","ava","gen","math","gen","math","ava"];
-  return pattern.map(cat=>queues[cat].shift()).filter(Boolean);
+  return pattern.slice(0,dlzka).map(cat=>queues[cat].shift()).filter(Boolean);
 }
 
 function buildPuzzle(src){
@@ -1590,7 +1677,8 @@ let vysvetlenie="";
 function citajVysvetlenie(){
   stopRecog();stopSpeech();
   const mojaEpocha=ttsEpoch;
-  spk(vysvetlenie,()=>{if(mojaEpocha===ttsEpoch)listenForNext();});
+  citaVysvetlenie=true;
+  spk(vysvetlenie,()=>{if(mojaEpocha!==ttsEpoch)return;citaVysvetlenie=false;listenForNext();});
 }
 function ms(n){return new Promise(r=>setTimeout(r,n));}
 function setNR(t){document.getElementById("nowRdg").textContent=t;}
@@ -1601,7 +1689,7 @@ function setVoiceReady(ready,msg){
   b.disabled=!ready;
   b.classList.toggle("off",!ready);
   if(!recogOn)b.textContent=ready?"🎤 Odpovedz":"🎤 Počkaj…";
-  if(msg&&ready&&!MA_MIC)msg="👉 Klikni na správnu odpoveď.";
+  if(msg&&ready&&!micMoze()&&msg.startsWith("🎤"))msg="👉 Klikni na správnu odpoveď.";
   if(msg)document.getElementById("voiceStat").textContent=msg;
 }
 const MOZNOSTI_SLOVOM=["jedna","dva","tri","štyri"];
@@ -1645,7 +1733,7 @@ async function readFull(q,opts){
   spustiAutoMic();                   // mikrofón sa zapne sám, netreba klikať
 }
 function ulozNastavenia(){
-  try{localStorage.setItem(NASTAV_KEY,JSON.stringify({spd,voiceMode,audioOn}));}catch(e){}
+  try{localStorage.setItem(NASTAV_KEY,JSON.stringify({spd,voiceMode,audioOn,micZap,dlzka}));}catch(e){}
 }
 // Tempo a hlas si appka pamätá — predtým ich bolo treba nastaviť pri každom spustení.
 function nacitajNastavenia(){
@@ -1655,16 +1743,19 @@ function nacitajNastavenia(){
     if([0.82,0.96,1.12].includes(d.spd))spd=d.spd;
     if(["soft","story","focus"].includes(d.voiceMode))voiceMode=d.voiceMode;
     if(d.audioOn===false)audioOn=false;
+    if(d.micZap===false)micZap=false;
+    if(d.dlzka===15)dlzka=15;
   }
+  ukazDlzku();
   document.querySelectorAll(".speed-row .sp-btn").forEach(b=>b.classList.toggle("active",Number(b.dataset.spd)===spd));
   document.querySelectorAll(".voice-mode-row:not(.mic-mode-row) .sp-btn").forEach(b=>b.classList.toggle("active",b.dataset.mode===voiceMode));
   ukazAudioBtn();
 }
 function ukazAudioBtn(){
   const b=document.getElementById("audioBtn");
-  b.textContent=audioOn?"🔊 Hlas: ZAP":"🔇 Hlas: VYP";
+  b.textContent=audioOn?"🔊 Čítanie: ZAP":"🔇 Čítanie: VYP";
   b.classList.toggle("off",!audioOn);
-  if(!MA_HLAS){b.textContent="🔇 Bez hlasu";b.disabled=true;}
+  if(!MA_HLAS){b.textContent="🔇 Bez čítania";b.disabled=true;}
 }
 function toggleAudio(){
   if(!MA_HLAS)return;
@@ -1698,6 +1789,30 @@ function setVoiceMode(mode,el){
   }
 }
 
+/* VYPÍNAČ MIKROFÓNU.
+   Pri VYP appka nepočúva vôbec — ani odpovede, ani „ďalej" — a všetko sa kliká.
+   Tlačidlo „Odpovedz" vtedy zmizne, aby dieťa nehovorilo do vypnutého mikrofónu. */
+function toggleMic(){
+  if(!MA_MIC)return;
+  micZap=!micZap;ulozNastavenia();
+  if(!micZap){stopRecog();micPreruseny=false;}
+  else{micPovoleny=true;autoMicPokusy=0;dalejPokusy=0;}
+  ukazVypinacMic();
+  if(!quizRunning)return;
+  if(answered){if(!citaVysvetlenie)listenForNext();return;}
+  if(voiceReady){setVoiceReady(true,"🎤 Povedz odpoveď alebo číslo možnosti.");spustiAutoMic();}
+}
+function ukazVypinacMic(){
+  const b=document.getElementById("micBtn"),ide=micMoze();
+  b.textContent=!MA_MIC?"🎤 Bez mikrofónu":(micZap?"🎤 Mikrofón: ZAP":"🚫 Mikrofón: VYP");
+  b.classList.toggle("off",!ide);b.disabled=!MA_MIC;
+  document.getElementById("voiceBtn").style.display=ide?"":"none";
+  document.querySelector(".mic-mode-row").style.display=ide?"":"none";
+  document.querySelector(".info-body").innerHTML=ide
+    ?"Keď hlas dočíta možnosti, povedz odpoveď (alebo „možnosť dva“). Dá sa aj kliknúť. Po vysvetlení povedz <strong>„ďalej“</strong>. Keď chceš otázku počuť ešte raz, povedz <strong>„zopakuj“</strong>."
+    :"Vyber odpoveď kliknutím. Po vysvetlení stlač <strong>„Ďalej“</strong>.";
+}
+
 /* POČÚVANIE.
    Skutočný prehliadač po stop()/abort() ešte pošle onend. Predtým sa z každého
    onend počúvanie znova zaplo, takže mikrofón sa nedal vypnúť, bežal počas
@@ -1708,19 +1823,24 @@ function setVoiceMode(mode,el){
 function setupRecog(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
   const r=new SR();r.lang="sk-SK";r.continuous=false;r.interimResults=false;
+  r.maxAlternatives=4;                   // detskej reči rozpoznávač často rozumie až na druhý pokus
   const vs=()=>document.getElementById("voiceStat");
   r.onresult=e=>{
     if(r!==recog||!recogOn||recogCaka)return;       // oneskorený výsledok zrušeného počúvania
     drzObrazovku();
-    const txt=e.results[0][0].transcript.toLowerCase().trim();
+    // Všetky podoby, ktoré rozpoznávač ponúkol, od najpravdepodobnejšej.
+    const navrhy=Array.from(e.results[0]).map(a=>a.transcript.toLowerCase().trim()).filter(Boolean);
+    const txt=navrhy[0]||"";
     vs().textContent=`🎤 Počula som: „${txt}\u201c`;
+    if(navrhy.some(isRepeatCommand)){stopRecog();doRepeat();return;}
     if(answered){
       // otázka je zodpovedaná — čakáme na povel na ďalšiu
-      if(isNextCommand(txt)){ stopRecog(); stopSpeech(); nextQ(); }
+      if(navrhy.some(isNextCommand)){ stopRecog(); stopSpeech(); nextQ(); }
       else vs().textContent='😕 Povedz „ďalej\u201c, ak chceš pokračovať.';
       return;
     }
-    matchVoiceAnswer(txt);
+    if(!navrhy.some(t=>matchVoiceAnswer(t)))
+      vs().textContent="😕 Nerozumela som — povedz „možnosť jedna“ alebo klikni.";
   };
   r.onerror=e=>{
     if(r!==recog||!recogOn||recogCaka)return;
@@ -1788,7 +1908,7 @@ function ukazMicBtn(){
    ovládaný hlasom, to bol krok navyše. Tlačidlo zostáva ako ručná
    možnosť (a ako spôsob, ako počúvanie zastaviť). */
 function spustiAutoMic(){
-  if(!MA_MIC||!autoMic||!micPovoleny||document.hidden)return;
+  if(!micMoze()||!autoMic||!micPovoleny||document.hidden)return;
   if(!quizRunning||answered||recogOn||speaking)return;
   if(autoMicPokusy>=2){                 // dva prázdne pokusy stačia
     setVoiceReady(true,"🎤 Stlač Odpovedz, keď chceš odpovedať hlasom.");
@@ -1799,7 +1919,7 @@ function spustiAutoMic(){
 }
 // Spoločné spustenie rozpoznávania — z tlačidla aj automaticky.
 function spustiRozpoznavanie(automaticky){
-  if(!MA_MIC)return false;
+  if(!micMoze())return false;
   if(recogOn)return true;
   document.getElementById("voiceStat").textContent=automaticky
     ? "🎤 Počúvam — povedz odpoveď alebo číslo možnosti."
@@ -1879,13 +1999,17 @@ function isNextCommand(spoken){
   if(!s)return false;
   return NEXT_WORDS.some(w=>s===w||s.split(" ").includes(w)||s.includes(w));
 }
+// „Zopakuj" prečíta otázku (alebo vysvetlenie) ešte raz.
+function isRepeatCommand(spoken){
+  return /\b(zopakuj|zopakovat|opakuj|znova|znovu|este raz)\b/.test(normSpeech(spoken));
+}
 // Spustí počúvanie na príkaz "ďalej" po zodpovedaní otázky.
 function listenForNext(rucne){
   if(!answered||!quizRunning||document.hidden||recogOn)return;
   const vs=document.getElementById("voiceStat");
   // Sám sa zapne len v automatickom režime a najviac štyrikrát. Predtým sa
   // zapínal donekonečna, aj keď ho rodič vypol alebo prehliadač zakázal.
-  if(!MA_MIC||(!rucne&&(!autoMic||!micPovoleny||dalejPokusy>=4))){
+  if(!micMoze()||(!rucne&&(!autoMic||!micPovoleny||dalejPokusy>=4))){
     ukazMicBtn();
     if(vs)vs.textContent="👉 Klikni na „Ďalej →“.";
     return;
@@ -1932,6 +2056,7 @@ function parseSpokenNumber(spoken){
   for(const w of words){if(SLOVAK_NUMBER_WORDS[w]!==undefined)return SLOVAK_NUMBER_WORDS[w];}
   return null;
 }
+// Vráti true, keď povedané sedí na niektorú možnosť (a rovno ju vyberie).
 function matchVoiceAnswer(spoken){
   const q=questions[cur];
   const btns=[...document.querySelectorAll(".ans-btn")];
@@ -1961,24 +2086,24 @@ function matchVoiceAnswer(spoken){
   };
   // 1) VÝSLOVNÉ určenie poradia („možnosť dva", „prvá") — prednosť má vždy,
   //    aj pri číselných odpovediach, inak by sa „možnosť dva" bralo ako číslo 2.
-  if(podlaPoradia(spokenOptionIndex(spoken,true)))return;
+  if(podlaPoradia(spokenOptionIndex(spoken,true)))return true;
   // 2) Číslo povedané nahlas — pri číselných odpovediach je to samotná odpoveď.
   if(ciselne){
     const n=parseSpokenNumber(spoken);
     if(n!==null){
       const podlaJablk=opts.find(o=>o.apples===n);
       const podlaTextu=opts.find(o=>cisloOdpovede(o)===n);
-      if(podlaJablk&&vyber(podlaJablk))return;
-      if(podlaTextu&&vyber(podlaTextu))return;
+      if(podlaJablk&&vyber(podlaJablk))return true;
+      if(podlaTextu&&vyber(podlaTextu))return true;
     }
   }
   // 3) Holé číslo ako poradie — len keď odpovede samy nie sú čísla.
-  if(!ciselne&&podlaPoradia(spokenOptionIndex(spoken,false)))return;
+  if(!ciselne&&podlaPoradia(spokenOptionIndex(spoken,false)))return true;
   // 4) Zhoda slov v texte odpovede.
   const spokenNorm=normSpeech(spoken);
   // Presná zhoda celej odpovede má absolútnu prednosť.
   const presna=opts.find(o=>normSpeech(o.txt)===spokenNorm);
-  if(presna&&vyber(presna))return;
+  if(presna&&vyber(presna))return true;
   // Predtým sa počítal iba POČET zhodných slov, takže spojka „sa" v dlhej
   // nesprávnej odpovedi prebila krátku správnu odpoveď. Teraz sa počíta
   // PODIEL zhodných významových slov a spojky sa ignorujú.
@@ -1991,8 +2116,7 @@ function matchVoiceAnswer(spoken){
     if(sc>bestScore){bestScore=sc;best=o;remiza=false;}
     else if(sc===bestScore&&sc>0)remiza=true;   // sedí na dve odpovede — netipujeme
   });
-  if(best&&!remiza&&bestScore>=0.5&&vyber(best))return;
-  document.getElementById("voiceStat").textContent="😕 Nerozumela som — povedz „možnosť jedna“ alebo klikni.";
+  return !!(best&&!remiza&&bestScore>=0.5&&vyber(best));
 }
 
 // Emoji farebných kruhov sa na rôznych zariadeniach vykresľujú rôzne — niekde
@@ -2040,9 +2164,9 @@ function renderQ(){
   answered=false;speaking=false;voiceReady=false;currentOptions=[];dalejPokusy=0;micPreruseny=false;stopRecog();clearLearning();setVoiceReady(false,"");
   const q=questions[cur];
   if(!q)return;                                  // poistka proti prázdnemu stavu
-  document.getElementById("stageTxt").textContent=getStage(cur+1).lbl;
+  document.getElementById("stageTxt").textContent=trening?"💪 Precvičujeme chyby":getStage((cur+1)*30/questions.length).lbl;
   document.getElementById("catTxt").innerHTML=CAT_LABELS[q.cat]||"";
-  document.getElementById("diffTxt").textContent=DIFF_BADGE[q.diff]||"";
+  document.getElementById("diffTxt").textContent=trening?"💪 bez bodov":(DIFF_BADGE[q.diff]||"");
   document.getElementById("qText").textContent=q.q;
   document.getElementById("feedback").textContent="";document.getElementById("feedback").className="feedback";
   document.getElementById("nextBtn").className="next-btn";document.getElementById("voiceStat").textContent="";setNR("");
@@ -2114,18 +2238,26 @@ function pickAnswer(btn,opt,isCorrect,q){
   document.querySelectorAll(".ans-btn").forEach(b=>{b.disabled=true;if(b.querySelector(".a-txt").textContent===q.a.txt)b.classList.add("correct");});
   const fb=document.getElementById("feedback");
   answeredLog.push({cat:q.cat,skill:q.skill,ok:isCorrect,q:q.q});
+  const opravena=isCorrect&&!trening&&chyby.includes(q.q);
+  if(!trening)zapisChybu(q,isCorrect);
   if(isCorrect){
     btn.classList.add("correct");
     // Body podľa náročnosti — ťažšia otázka má teraz zmysel skúsiť.
     const zisk=POINTS[q.diff]||10;
-    score+=zisk;corr++;streak++;bestStreak=Math.max(bestStreak,streak);
-    ukazBody(zisk);
+    corr++;streak++;bestStreak=Math.max(bestStreak,streak);
+    if(!trening){score+=zisk;ukazBody(zisk);}   // precvičovanie je bez bodov
     // pri sérii 3+ správnych použi silnejšiu pochvalu
     const useStreak = streak>=3;
     const m=pickMsg(useStreak?PRAISE_STREAK:PRAISE, useStreak?lastStreakPraise:lastPraise);
     if(useStreak) lastStreakPraise=m.idx; else lastPraise=m.idx;
     fb.innerHTML=`⭐ ${m.txt} ⭐`;fb.className="feedback fb-ok";
-    revealTile();showLearning(q.explain);maybeBadges(q,true);
+    showLearning(q.explain);
+    if(!trening){
+      // V krátkom kvíze odkryje jedna odpoveď dva dieliky, aby sa obrázok zaplnil.
+      for(let k=0;k<Math.round(TILES/questions.length);k++)revealTile();
+      maybeBadges(q,true);
+      if(opravena)addBadge("💪 Opravená chyba");
+    }
     vysvetlenie=`${m.txt} ${q.explain}`;
   }else{
     btn.classList.add("wrong");wrong++;streak=0;wrongByQ.push({q:q.q,cat:q.cat,skill:q.skill,yourAns:opt.txt,correct:q.a.txt,explain:q.explain});
@@ -2141,7 +2273,7 @@ function pickAnswer(btn,opt,isCorrect,q){
   setTimeout(()=>{
     const nb=document.getElementById("nextBtn");
     const fb=document.getElementById("feedback");
-    if(!nb||!fb)return;
+    if(!nb||!fb||!answered||!quizRunning)return;   // medzitým sa pokračovalo ďalej
     const r=nb.getBoundingClientRect();
     if(r.bottom>window.innerHeight-8){
       fb.scrollIntoView({behavior:"smooth",block:"center"});
@@ -2165,10 +2297,56 @@ function nextQ(){
 }
 
 function pct(n,d){return d?Math.round(n/d*100):0;}
+function vypisChyby(){
+  // Predtým sa vypísali len prvé štyri chyby a zvyšok rodič nevidel.
+  return wrongByQ.map(w=>`• ${w.q}<br><strong>Odpovedala:</strong> ${w.yourAns} · <strong>správne:</strong> ${w.correct}. ${w.explain}`).join("<br><br>");
+}
+function ukazTreningBtn(){
+  const b=document.getElementById("treningBtn");
+  b.style.display=wrongByQ.length?"block":"none";
+  b.textContent=`💪 Precvičiť chyby (${wrongByQ.length})`;
+}
+/* PRECVIČENIE CHÝB — malé kolo len z otázok, ktoré sa práve nepodarili.
+   Bez bodov, rekordu aj štatistiky: správna odpoveď odznela pred chvíľou,
+   takže by čísla pre rodiča vyzerali lepšie, než je pravda. */
+function startTrening(){
+  const zoznam=wrongByQ.map(w=>QUESTIONS.find(q=>q.q===w.q)).filter(Boolean);
+  if(!zoznam.length)return;
+  stopSpeech();stopRecog();
+  trening=true;questions=shuffle(zoznam);
+  cur=0;corr=0;wrong=0;streak=0;bestStreak=0;wrongByQ=[];answeredLog=[];
+  quizRunning=true;
+  document.body.classList.remove("hotovo");document.body.classList.add("trening");
+  document.getElementById("endWrap").classList.remove("show");
+  document.getElementById("quizMain").style.display="block";
+  renderQ();
+  window.scrollTo(0,0);
+}
+// Až po naplnení prehľadov: keď sa posúvalo skôr, telefón skončil na radách pre
+// rodiča a dieťa svoju odmenu ani tlačidlá nevidelo.
+function ukazVysledokHore(){
+  const p=document.querySelector(".pright");
+  requestAnimationFrame(()=>{if(!quizRunning)p.scrollIntoView({block:"start"});});
+}
+function showEndTrening(){
+  const total=answeredLog.length,vsetko=total>0&&corr===total;
+  const title=vsetko?"Chyby sú opravené!":(total?"Ešte chvíľku potrénujeme":"Dokončíme to nabudúce");
+  document.getElementById("endTrophy").textContent=vsetko?"🏆":"💪";
+  document.getElementById("endTitle").textContent=title;
+  document.getElementById("endStars").textContent=vsetko?"⭐⭐⭐":"⭐";
+  document.getElementById("endScore").textContent=`správne ${corr} z ${total}`;
+  document.getElementById("endAlbum").textContent="";
+  document.getElementById("endAdvice").innerHTML=`<h3>👨‍👩‍👧 Pre rodiča</h3><p>${vypisChyby()||"Tieto otázky sa vrátia v niektorom z ďalších kvízov, aby sa overilo, či si ich pamätá."}</p>`;
+  const mojaEpocha=ttsEpoch;
+  setTimeout(()=>{if(mojaEpocha===ttsEpoch)spk(`${title} Správne odpovede: ${corr} z ${total}.`);},500);
+}
 function showEnd(){
   quizRunning=false;
   document.body.classList.add("hotovo");
   stopSpeech();stopRecog();document.getElementById("quizMain").style.display="none";document.getElementById("endWrap").classList.add("show");
+  document.getElementById("endWrap").classList.toggle("trening",trening);
+  ukazTreningBtn();
+  if(trening){showEndTrening();ukazVysledokHore();return;}
   clearSaved();                       // dohraný kvíz sa už nemá čím obnovovať
   revealAllTiles();                   // odmena: obrázok sa dokreslí celý
   const endImg=document.getElementById("endImg");
@@ -2176,6 +2354,9 @@ function showEnd(){
   const total=answeredLog.length||questions.length,p=pct(corr,total);
   bestScore=Math.max(bestScore,score);localStorage.setItem("avatarQuizBestScore",String(bestScore));updStats();
   ulozHistoriu();
+  // Obrázok do albumu je len za dohraný kvíz, nie za tlačidlo Koniec.
+  const doAlbumu=answeredLog.length>=questions.length&&pridajDoAlbumu(AVATAR_IMAGES[imgIdx]);
+  document.getElementById("endAlbum").textContent=doAlbumu?"✨ Nový obrázok v tvojom albume!":"";
   let stars="⭐",trophy="🌟",title="Dobrý tréning";
   if(p>=90){stars="⭐⭐⭐";trophy="🏆";title="Fantastické!";}else if(p>=75){stars="⭐⭐";trophy="🥈";title="Veľmi dobrá práca";}else if(p>=55){stars="⭐";trophy="🎉";title="Pekný pokus";}else{trophy="💪";title="Ešte potrénujeme";}
   document.getElementById("endTrophy").textContent=trophy;document.getElementById("endTitle").textContent=title;document.getElementById("endStars").textContent=stars;
@@ -2196,12 +2377,12 @@ function showEnd(){
   const skillRows=zoradene.map(([name,s])=>`<div class="stat-line"><span>${name}</span><strong>${s.ok}/${s.total}</strong></div>`).join("")
     +(malaVzorka?'<p class="hint-small">Z jednej otázky sa toho veľa vyčítať nedá — ber to len ako tip.</p>':"");
   document.getElementById("endWeak").innerHTML=`<h3>🎯 Čo trénovať najbližšie</h3>${skillRows||(answeredLog.length?"<p>Všetko vyšlo výborne.</p>":"<p>Zatiaľ bez odpovedí.</p>")}`;
-  // Predtým sa vypísali len prvé štyri chyby a zvyšok rodič nevidel.
-  const wrongList=wrongByQ.map(w=>`• ${w.q}<br><strong>Odpovedala:</strong> ${w.yourAns} · <strong>správne:</strong> ${w.correct}. ${w.explain}`).join("<br><br>");
+  const wrongList=vypisChyby();
   document.getElementById("endAdvice").innerHTML=`<h3>👨‍👩‍👧 Rady pre rodiča</h3><p>${wrongList||(answeredLog.length?"":"Kvíz sa skončil bez odpovede. ")+"Nabudúce skúste rýchlejší hlas alebo nech dieťa odpovedá nahlas."}</p>`;
   document.getElementById("endHistory").innerHTML=`<h3>📈 Dlhodobý prehľad</h3>${historiaHtml()}`;
   const badgeText=earnedBadges.size?[...earnedBadges].join(" · "):"Dnes bez odznaku, ale tréning sa počíta.";
   document.getElementById("endCheer").innerHTML=`<h3>🏅 Odznaky</h3><p style="font-size:1rem;font-weight:900;color:#fbbf24">${badgeText}</p>`;
+  ukazVysledokHore();
   // Keď medzitým začne nová hra, záverečná veta už nesmie prerušiť jej prvú otázku.
   const mojaEpocha=ttsEpoch;
   setTimeout(()=>{if(mojaEpocha===ttsEpoch)spk(`Hotovo. ${title}. Správne odpovede: ${corr} z ${total}.`);},500);
@@ -2212,7 +2393,7 @@ function showEnd(){
 //  Predtým sa pri zatvorení appky stratil celý rozohraný kvíz.
 // ═══════════════════════════════════════════════════════════════
 function saveState(){
-  if(!questions.length||!quizRunning)return;
+  if(!questions.length||!quizRunning||trening)return;
   try{
     localStorage.setItem(SAVE_KEY,JSON.stringify({
       v:3,qs:questions.map(q=>q.q),cur,score,corr,wrong,streak,bestStreak,
@@ -2254,6 +2435,22 @@ function zapisVidenu(q){
   videne=videne.filter(t=>t!==q.q);videne.push(q.q);videne=videne.slice(-150);
   try{localStorage.setItem(VIDENE_KEY,JSON.stringify(videne));}catch(e){}
 }
+/* OTÁZKY, KTORÉ SA MAJÚ VRÁTIŤ.
+   Pokazená otázka príde znova v niektorom z ďalších kvízov (najviac štyri na
+   kvíz) a zo zoznamu vypadne, až keď na ňu dieťa odpovie správne. Precvičovanie
+   hneď po kvíze sa neráta — vtedy si správnu odpoveď ešte len pamätá. */
+let vratene=new Set();
+let chyby=(function(){
+  try{const d=JSON.parse(localStorage.getItem(CHYBY_KEY)||"[]");return Array.isArray(d)?d:[];}
+  catch(e){return [];}
+})();
+function zapisChybu(q,spravne){
+  if(spravne&&!chyby.includes(q.q))return;
+  chyby=chyby.filter(t=>t!==q.q);
+  if(!spravne)chyby.push(q.q);
+  chyby=chyby.filter(t=>QUESTIONS.some(x=>x.q===t)).slice(-40);
+  try{localStorage.setItem(CHYBY_KEY,JSON.stringify(chyby));}catch(e){}
+}
 function ulozHistoriu(){
   // Kvíz ukončený hneď na začiatku (tlačidlom Koniec) sa do štatistiky nepočíta —
   // inak by rodičovi kazil dlhodobý prehľad.
@@ -2294,7 +2491,7 @@ function vazenyShuffle(arr){
   // Otázky z posledných kvízov idú na koniec radu (+2), aby sa neopakovali skôr,
   // než sa vystriedajú ostatné. Výber podľa slabších okruhov tým nie je dotknutý.
   const nedavne=new Set(videne);
-  return arr.map(q=>({q,k:Math.random()/vahaOkruhu(q.skill)+(nedavne.has(q.q)?2:0)}))
+  return arr.map(q=>({q,k:Math.random()/vahaOkruhu(q.skill)+(nedavne.has(q.q)?2:0)-(vratene.has(q.q)?9:0)}))
             .sort((a,b)=>a.k-b.k)
             .map(x=>x.q);
 }
@@ -2386,7 +2583,55 @@ function startResume(){
   })();
 }
 
+// ═══════════════════════════════════════════════════════════════
+//  ALBUM — zbierka obrázkov z dohraných kvízov
+//  Ukladajú sa cesty, nie poradie: zoznam obrázkov sa môže medzi verziami zmeniť.
+// ═══════════════════════════════════════════════════════════════
+let album=(function(){
+  try{const d=JSON.parse(localStorage.getItem(ALBUM_KEY)||"[]");return Array.isArray(d)?d.filter(x=>AVATAR_IMAGES.includes(x)):[];}
+  catch(e){return [];}
+})();
+function pridajDoAlbumu(src){
+  if(!src||album.includes(src))return false;
+  album.push(src);
+  try{localStorage.setItem(ALBUM_KEY,JSON.stringify(album));}catch(e){}
+  ukazAlbumPocet();
+  return true;
+}
+function ukazAlbumPocet(){
+  document.querySelectorAll(".album-pocet").forEach(x=>x.textContent=`(${album.length}/${AVATAR_IMAGES.length})`);
+}
+function otvorAlbum(){
+  const zostava=AVATAR_IMAGES.length-album.length,velky=document.getElementById("albumVelky");
+  velky.classList.remove("show");
+  document.getElementById("albumTxt").textContent=!album.length
+    ?"Album je zatiaľ prázdny. Dohraj kvíz až do konca a pribudne prvý obrázok."
+    :(zostava?"Ťukni na obrázok a zväčší sa. Za každý dohraný kvíz pribudne ďalší.":"Máš všetky obrázky z Pandory! Si skutočná zberateľka.");
+  const grid=document.getElementById("albumGrid");grid.innerHTML="";
+  album.forEach((src,i)=>{
+    const b=document.createElement("button");b.className="album-ks";
+    b.style.backgroundImage=`url("${src}")`;b.setAttribute("aria-label",`Zväčšiť obrázok ${i+1}`);
+    b.addEventListener("click",()=>{velky.src=src;velky.alt=`Obrázok ${i+1} z albumu`;velky.classList.add("show");document.getElementById("album").scrollTop=0;});
+    grid.appendChild(b);
+  });
+  for(let i=0;i<zostava;i++){
+    const d=document.createElement("div");d.className="album-ks zamknuty";d.textContent="?";d.setAttribute("aria-hidden","true");grid.appendChild(d);
+  }
+  document.getElementById("album").classList.add("show");
+  document.getElementById("albumZavri").focus();
+}
+function zavriAlbum(){document.getElementById("album").classList.remove("show");}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")zavriAlbum();});
+
+function setDlzka(n){dlzka=n;ukazDlzku();ulozNastavenia();}
+function ukazDlzku(){
+  document.querySelectorAll("[data-dlzka]").forEach(b=>b.classList.toggle("active",Number(b.dataset.dlzka)===dlzka));
+}
+
 function nextImageIndex(){
+  // Prednosť majú obrázky, ktoré v albume ešte nie sú.
+  const nove=AVATAR_IMAGES.map((x,i)=>i).filter(i=>i!==imgIdx&&!album.includes(AVATAR_IMAGES[i]));
+  if(nove.length)return nove[Math.floor(Math.random()*nove.length)];
   // nikdy nedaj dvakrát po sebe ten istý obrázok
   if(AVATAR_IMAGES.length<2)return 0;
   let i;do{i=Math.floor(Math.random()*AVATAR_IMAGES.length);}while(i===imgIdx);return i;
@@ -2448,13 +2693,17 @@ function skipQuestion(){
    return;
   }
  }
- questions[cur]=pool[Math.floor(Math.random()*pool.length)];
+ // Náhrada má rovnakú náročnosť a nie je z posledných kvízov. Predtým bola úplne
+ // náhodná, takže preskočením sa ťažká otázka vymenila za ľahkú.
+ var rovnake=pool.filter(function(q){return q.diff===questions[cur].diff;});
+ questions[cur]=vazenyShuffle(rovnake.length?rovnake:pool)[0];
  skipsLeft--;
  updSkipBtn();
  renderQ();
 }
 function resetGame(){
   stopSpeech();stopRecog();clearSaved();
+  trening=false;document.body.classList.remove("trening");
   imgIdx=nextImageIndex();
   revealOrder=[];                     // nové náhodné poradie odkrývania dielikov
   questions=composeQuiz();
@@ -2464,6 +2713,8 @@ function resetGame(){
   document.getElementById("badgeRow").innerHTML="";
   document.getElementById("qNum").textContent=1;document.getElementById("qTot").textContent=questions.length;document.getElementById("endWrap").classList.remove("show");document.getElementById("quizMain").style.display="block";
   buildPuzzle(AVATAR_IMAGES[imgIdx]);updBar();updStats();renderQ();
+  // „Hrať znova" je po dlhom prehľade — na telefóne ukáž novú otázku od začiatku
+  if(document.querySelector(".pright").getBoundingClientRect().top<0)document.querySelector(".pright").scrollIntoView({block:"start"});
 }
 function endGame(){stopSpeech();stopRecog();showEnd();}
 
@@ -2480,8 +2731,8 @@ window.addEventListener("load",()=>{
         if(!nw)return;
         nw.addEventListener("statechange",()=>{
           // znovunačítaj LEN pri skutočnej aktualizácii, nie pri prvej inštalácii
-          // a nikdy nie uprostred hry; HTML ide aj tak najprv zo siete
-          if(nw.state==="activated" && uzBolRiadeny && !quizRunning) location.reload();
+          // a len na úvodnej obrazovke, nie počas hry ani nad výsledkom; HTML ide aj tak najprv zo siete
+          if(nw.state==="activated" && uzBolRiadeny && !quizRunning && !document.getElementById("gate").classList.contains("hidden")) location.reload();
         });
       });
     }).catch(()=>{});
@@ -2489,11 +2740,7 @@ window.addEventListener("load",()=>{
   // Kvíz sa NESPÚŠŤA sám — čaká na stlačenie tlačidla v úvodnej bráne.
   // Až ten dotyk povolí prehliadaču prehrať hlas (Safari na iPhone inak mlčí).
   nacitajNastavenia();
-  if(!MA_MIC){
-    document.getElementById("voiceBtn").style.display="none";
-    document.querySelector(".mic-mode-row").style.display="none";
-    document.querySelector(".info-body").textContent="Vyber odpoveď kliknutím. Po vysvetlení stlač „Ďalej“.";
-  }
+  ukazVypinacMic();ukazAlbumPocet();
   primeVoices();
   const ulozene=loadState();
   // v nastaveniach vyznač, ktorý režim mikrofónu je zapnutý

@@ -30,7 +30,7 @@ je nasadenie.
 
 | Súbor | Čo v ňom je |
 |---|---|
-| `index.html` | **Celá aplikácia** — 2593 riadkov, štýly + markup + logika |
+| `index.html` | **Celá aplikácia** — 2840 riadkov, štýly + markup + logika |
 | `service-worker.js` | Cache stratégia, konštanta `VERSION` |
 | `manifest.webmanifest` | PWA metadáta, ikony, `lang: sk` |
 | `avatar-assets/avatar_01..39` | Obrázky do puzzle (39 súborov) |
@@ -47,17 +47,17 @@ Riadky sú orientačné — po väčšej úprave už sedieť nebudú.
 
 | Riadky | Obsah |
 |---|---|
-| 17–448 | `<style>` — celá grafika, tmavá paleta, ohnivé pozadie |
-| 450–594 | markup — brána, ovládanie, puzzle, otázka, koniec |
-| 595–704 | konštanty a stav (`QUIZ_*`, `POINTS`, `STAGES`, `SKIP_LIMIT`, `MA_HLAS`, `MA_MIC`) |
-| 705–1304 | **banka otázok** — `buildMathQuestions` (782), `buildGeneralQuestions` (965), `buildAvatarQuestions` (1148), `assignDifficulty` (1283) |
-| 1305–1350 | zostavenie kvízu — `takeBalanced`, `composeQuiz` |
-| 1351–1409 | puzzle a ukazovatele postupu |
-| 1410–1700 | hlas von (TTS) — výber hlasu, čísla na slová, `spk`, `citajVysvetlenie`, `readFull` |
-| 1701–2000 | hlas dnu — rozpoznávanie reči, `matchVoiceAnswer` |
-| 2001–2213 | vykreslenie otázky, vyhodnotenie, koncová obrazovka |
-| 2214–2327 | ukladanie stavu, história úspešnosti, naposledy videné otázky, klávesnica |
-| 2328–2593 | štart, preskočenie, reset, koniec, iskry |
+| 17–486 | `<style>` — celá grafika, tmavá paleta, ohnivé pozadie |
+| 488–663 | markup — brána, ovládanie, puzzle, otázka, koniec, album |
+| 664–783 | konštanty a stav (`QUIZ_*`, `POINTS`, `STAGES`, `SKIP_LIMIT`, `dlzka`, `trening`, `micMoze`) |
+| 784–1383 | **banka otázok** — `buildMathQuestions` (861), `buildGeneralQuestions` (1044), `buildAvatarQuestions` (1227), `assignDifficulty` (1362) |
+| 1384–1437 | zostavenie kvízu — `takeBalanced`, `composeQuiz` |
+| 1438–1496 | puzzle a ukazovatele postupu |
+| 1497–1791 | hlas von (TTS) — výber hlasu, čísla na slová, `spk`, `citajVysvetlenie`, `readFull` |
+| 1792–2124 | hlas dnu — vypínač `toggleMic`, rozpoznávanie reči, `matchVoiceAnswer` |
+| 2125–2394 | vykreslenie otázky, vyhodnotenie, precvičenie chýb, koncová obrazovka |
+| 2395–2524 | ukladanie stavu, história, vracajúce sa chyby, klávesnica |
+| 2525–2840 | štart, album, dĺžka kvízu, preskočenie, reset, koniec, iskry |
 
 ## Banka otázok
 
@@ -68,6 +68,13 @@ naprieč 36 okruhmi (`skill`).
 Jeden kvíz má **30 otázok** — 12 matematika, 11 všeobecné, 7 Avatar. Poradie
 kategórií určuje pevné pole `pattern` v `composeQuiz()`; jeho dĺžka aj počty
 musia sedieť s `QUIZ_MATH` / `QUIZ_GEN` / `QUIZ_AVA`, inak sa kvíz skráti.
+
+Krátky kvíz (`dlzka=15`) je prvá polovica toho istého poľa `pattern`: 6 / 6 / 3.
+Ak `pattern` zmeníš, skontroluj aj tieto počty v `composeQuiz()`.
+
+Pokazené otázky sa vracajú (`chyby`, najviac štyri na kvíz) a zo zoznamu vypadnú
+až po správnej odpovedi v riadnom kvíze. Precvičenie hneď po kvíze (`trening`)
+nemení body, rekord, históriu, zoznam chýb ani album.
 
 Otázky sa pridávajú cez pomocníkov, nie ručným písaním objektov:
 
@@ -90,7 +97,7 @@ otázky sa neztratia; keby si sa k stropu priblížil, zdvihni ho.
 Toto sú opravy skutočných chýb. Komentáre v kóde vysvetľujú prečo — nemaž ich.
 
 **Verzia cache.** Pri každej zmene, ktorá sa má dostať k používateľke, zdvihni
-`VERSION` v `service-worker.js` (teraz `v13`). Bez toho môže telefón ďalej
+`VERSION` v `service-worker.js` (teraz `v14`). Bez toho môže telefón ďalej
 servírovať staré súbory.
 
 **Epocha čítania (`ttsEpoch`).** Čítanie otázky je asynchrónny cyklus. Keď
@@ -103,6 +110,9 @@ počúvanie zrušíme. `stopRecog()` preto zhodí `recogOn` a `onend` sa podľa 
 rozhodne, či smie počúvať znova. Bez toho mikrofón počúval vlastný hlas appky,
 nedal sa vypnúť a bežal aj na koncovej obrazovke. Mikrofón nikdy nezapínaj počas
 čítania a ani keď je appka na pozadí.
+
+**Vypínač mikrofónu (`micZap`).** Všetko, čo zapína počúvanie, sa musí pýtať
+`micMoze()`, nie priamo `MA_MIC`. Pri VYP nesmie appka počúvať vôbec.
 
 **Obrazovka (`drzObrazovku`).** Appka drží obrazovku zapnutú minútu od poslednej
 činnosti (Wake Lock) a potom ju pustí. Nedrž ju natrvalo — odložený telefón by sa
@@ -143,7 +153,9 @@ sa prestala aktualizovať po nasadení.
   krok ani externé knižnice — appka musí fungovať offline z jedného súboru.
 - `localStorage` kľúče: `avatarQuizStav` (rozohraná hra), `avatarQuizHistoria`
   (úspešnosť podľa okruhov, riadi vážený výber otázok), `avatarQuizBestScore`,
-  `avatarQuizAutoMic`, `avatarQuizNastavenia` (tempo, štýl a zapnutie hlasu),
+  `avatarQuizAutoMic`, `avatarQuizNastavenia` (tempo, štýl a zapnutie
+  hlasu, vypínač mikrofónu, dĺžka kvízu), `avatarQuizChyby` (otázky na návrat),
+  `avatarQuizAlbum` (obrázky z dohraných kvízov),
   `avatarQuizVidene` (posledných 150 otázok, aby sa neopakovali). Zmena tvaru uloženého stavu musí zniesť staré dáta —
   `loadState()` je preto v `try/catch`.
 
