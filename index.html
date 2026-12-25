@@ -396,8 +396,18 @@ body::after{
   font-family:var(--font);font-weight:900;font-size:.95rem;cursor:pointer;padding:0}
 .pismena-rad button.active{background:#67e8f9;color:#0f172a}
 .pismena-rad button.hotove{border-color:#4ade80;box-shadow:inset 0 -3px 0 #4ade80}
-#platno{display:block;width:100%;max-width:460px;aspect-ratio:100/76;margin:0 auto;border-radius:16px;background:#fffdf5;
+#platno{display:block;width:100%;max-width:min(460px,calc(100vh - 80px));aspect-ratio:100/76;margin:0 auto;border-radius:16px;background:#fffdf5;
   touch-action:none;cursor:crosshair;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+/* Písanie v kvíze: plocha je širšia než okolitý text, nech má prst miesto. */
+.pis-kviz{display:none;margin:8px 0 2px;text-align:center}
+.pis-kviz.show{display:block}
+#pisKvizPlatno{display:block;width:100%;max-width:min(430px,calc(100vh - 80px));aspect-ratio:100/76;margin:0 auto;border-radius:16px;background:#fffdf5;
+  touch-action:none;cursor:crosshair;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.pis-kviz.hotove .pisanie-akcie{display:none}
+.pis-bez{margin-top:9px;background:none;border:none;color:#bae6fd;font-family:var(--font);font-weight:700;font-size:.9rem;
+  text-decoration:underline;padding:8px 12px;cursor:pointer}
+.pis-kviz.hotove .pis-bez,.pis-kviz.hotove .pisanie-sprava{display:none}
+.pisanie-sprava.usmerni{color:#fdba74}
 .pisanie-sprava{text-align:center;font-family:var(--font);font-weight:900;color:#bbf7d0;min-height:1.5em;margin:9px 0}
 .pisanie-akcie{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
 
@@ -691,6 +701,17 @@ body.hotovo .ctrl-row,body.hotovo #cfgWrap,body.hotovo .pill-vedlajsi{display:no
       </div>
       <div class="pis-box" id="pisBox"></div>
 
+      <!-- PÍSANIE PRSTOM ako úloha v kvíze -->
+      <div class="pis-kviz" id="pisKviz">
+        <canvas id="pisKvizPlatno" aria-label="Plocha na písanie"></canvas>
+        <div class="pisanie-sprava" id="pisKvizSprava" role="status" aria-live="polite"></div>
+        <div class="pisanie-akcie">
+          <button class="btn" onclick="pisKvizPlocha.ukaz()">👀 Ukáž mi</button>
+          <button class="btn" onclick="pisKvizPlocha.zotri()">🧽 Zotrieť</button>
+        </div>
+        <button class="pis-bez" id="pisBez" onclick="confirmClick('pisBez',vynechajPisanie)">Ďalej bez písania</button>
+      </div>
+
       <!-- ANSWERS -->
       <div class="ans-grid" id="ansGrid"></div>
 
@@ -757,17 +778,18 @@ body.hotovo .ctrl-row,body.hotovo #cfgWrap,body.hotovo .pill-vedlajsi{display:no
   </div>
 </div>
 
-<!-- PÍSANIE PRSTOM — bez bodov a bez hodnotenia -->
+<!-- PÍSANIE PRSTOM na voľné cvičenie — bez bodov -->
 <div class="album" id="pisanie" role="dialog" aria-modal="true" aria-label="Písanie písmen">
   <div class="album-card">
     <div class="album-hlava"><h2>✍️ Píšem písmenká</h2><button class="btn" id="pisanieZavri" onclick="zavriPisanie()">✕ Zavrieť</button></div>
-    <p>Prejdi prstom po svetlom písmenku.</p>
+    <p>Začni pri bodke a choď za šípkou.</p>
     <canvas id="platno" aria-label="Plocha na písanie"></canvas>
     <div class="pisanie-sprava" id="pisanieSprava" role="status" aria-live="polite"></div>
     <div class="pisanie-akcie">
       <button class="btn" onclick="posunPismeno(-1)" aria-label="Predošlé písmeno">◀</button>
       <button class="btn" id="pisanieTvar" onclick="zmenTvar()"></button>
-      <button class="btn" onclick="zacniPismeno()">🧽 Zotrieť</button>
+      <button class="btn" onclick="pisPlocha.ukaz()">👀 Ukáž mi</button>
+      <button class="btn" onclick="pisPlocha.zotri()">🧽 Zotrieť</button>
       <button class="btn" onclick="posunPismeno(1)" aria-label="Ďalšie písmeno">▶</button>
     </div>
     <div class="pismena-rad" id="pismenaRad" style="margin:12px 0 0"></div>
@@ -797,7 +819,7 @@ const AVATAR_IMAGES = [
   "avatar-assets/avatar_56.jpg", "avatar-assets/avatar_57.jpg", "avatar-assets/avatar_58.jpg", "avatar-assets/avatar_59.jpg"
 ];
 
-const QUIZ_MATH=12, QUIZ_GEN=11, QUIZ_AVA=7;
+const QUIZ_MATH=12, QUIZ_GEN=9, QUIZ_AVA=5;   // zvyšné štyri sú písanie prstom
 // Body podľa náročnosti — predtým bola každá otázka za rovnakých 10 bodov,
 // takže sa neoplatilo púšťať sa do ťažších.
 const POINTS={"ľahšia":5,"stredná":10,"výzva":15};
@@ -815,6 +837,7 @@ const STAGES=[
   {n:24,lbl:"🌳 Ochrankyňa Pandory"},{n:28,lbl:"🔥 Finále"},
 ];
 
+const PIS_POCET={15:2,30:4};   // koľko úloh na písanie prstom je v krátkom a v celom kvíze
 // Celý kvíz má 30 otázok, krátky 15 — šesťročné dieťa pri tridsiatich otázkach
 // čítaných nahlas ku koncu stráca pozornosť.
 let dlzka=30;
@@ -1717,6 +1740,12 @@ function buildLetterQuestions(){
     // 5) Malé k veľkému.
     add(`Toto je ${pismeno(V,true).txt}. Ktoré malé k nemu patrí?`,pismeno(m,true),ine(m,true),
       "výzva",`K veľkému písanému „${V}“ patrí malé písané „${m}“.`,{ukaz:{c:V,pisane:true},tiche:true,tvary:V});
+    // 6) Napíš prstom. Nemá možnosti ani nesprávnu odpoveď, preto má vlastný okruh
+    //    a do kvízu ju vyberá len vyberPisanie().
+    [V,m].forEach(c=>{
+      const p=pismeno(c,true);
+      add(`Napíš prstom ${p.txt}.`,{txt:p.txt},[],"stredná",`Napísala si ${p.txt}${ako}.`,{skill:"písanie",pise:c,tvary:V});
+    });
   });
   return uniqueByQ(list);
 }
@@ -1796,20 +1825,34 @@ function takeMath(count){
 }
 function takeGeneral(count){
   const safety=vazenyShuffle(poolBySkill("gen","bezpečnosť")).slice(0,count>6?2:1);
-  // Písmená majú tiež isté miesto: tri v celom kvíze, dve v krátkom. Do zvyšku
-  // sa už nemiešajú — je ich v banke toľko, že by vytlačili ostatné okruhy.
-  const pismena=vyberPismena(count>6?3:2);
-  const restPool=QUESTIONS.filter(q=>q.cat==="gen"&&q.skill!=="bezpečnosť"&&q.skill!=="písmená");
+  // Rozoznávanie písmen má tiež isté miesto: dve v celom kvíze, jedno v krátkom
+  // (k tomu sa písmená píšu prstom). Do zvyšku sa už nemiešajú — je ich v banke
+  // toľko, že by vytlačili ostatné okruhy.
+  const pismena=vyberPismena(count>6?2:1);
+  const restPool=QUESTIONS.filter(q=>q.cat==="gen"&&!["bezpečnosť","písmená","písanie"].includes(q.skill));
   return [...safety,...pismena,...takeBalanced(restPool,count-safety.length-pismena.length)].slice(0,count);
+}
+/* Úlohy na písanie: každá iné písmeno, striedavo veľké a malé. Prednosť majú tie, ktoré
+   dieťa minule písalo ťažko, a písmená, ktoré si pomýlilo pri rozoznávaní. */
+function vyberPisanie(kolko){
+  const pomylene=new Set(QUESTIONS.filter(q=>q.tvary&&!q.pise&&chyby.includes(q.q)).map(q=>q.tvary));
+  const vaha=q=>vratene.has(q.q)?0:(pomylene.has(q.tvary)?1:2);
+  const zoznam=vazenyShuffle(poolBySkill("gen","písanie")).sort((a,b)=>vaha(a)-vaha(b)),von=[];
+  const velke=q=>q.pise===q.tvary;
+  [q=>!von.some(x=>x.tvary===q.tvary)&&von.filter(x=>velke(x)===velke(q)).length<kolko/2,
+   q=>!von.some(x=>x.tvary===q.tvary)]
+    .forEach(f=>zoznam.forEach(q=>{if(von.length<kolko&&!von.includes(q)&&f(q))von.push(q);}));
+  return von;
 }
 function poolBySkill(cat,skill){return QUESTIONS.filter(q=>q.cat===cat&&q.skill===skill);}
 function composeQuiz(){
     vratene=new Set(chyby.slice(0,4));   // najstaršie chyby dostanú prednosť
-  // Krátky kvíz je prvá polovica toho istého striedania: 6 / 6 / 3.
+  // Krátky kvíz je prvá polovica toho istého striedania: 6 / 4 / 3 / 2.
   const kratky=dlzka===15;
-  const picked=[...takeMath(kratky?6:QUIZ_MATH),...takeGeneral(kratky?6:QUIZ_GEN),...takeBalanced(QUESTIONS.filter(q=>q.cat==="ava"),kratky?3:QUIZ_AVA)];
-  const queues={math:shuffle(picked.filter(q=>q.cat==="math")),gen:shuffle(picked.filter(q=>q.cat==="gen")),ava:shuffle(picked.filter(q=>q.cat==="ava"))};
-  const pattern=["math","gen","math","ava","gen","math","gen","ava","math","gen","math","ava","gen","math","gen","ava","math","gen","math","gen","ava","math","gen","math","ava","gen","math","gen","math","ava"];
+  const picked=[...takeMath(kratky?6:QUIZ_MATH),...takeGeneral(kratky?4:QUIZ_GEN),...takeBalanced(QUESTIONS.filter(q=>q.cat==="ava"),kratky?3:QUIZ_AVA)];
+  const pisanie=vyberPisanie(PIS_POCET[dlzka]);
+  const queues={math:shuffle(picked.filter(q=>q.cat==="math")),gen:shuffle(picked.filter(q=>q.cat==="gen")),ava:shuffle(picked.filter(q=>q.cat==="ava")),pis:shuffle(pisanie)};
+  const pattern=["math","gen","math","ava","pis","math","gen","ava","math","gen","math","pis","ava","math","gen","math","ava","gen","math","pis","gen","math","gen","math","ava","pis","gen","math","gen","math"];
   return pattern.slice(0,dlzka).map(cat=>queues[cat].shift()).filter(Boolean);
 }
 
@@ -2073,7 +2116,7 @@ function setVoiceReady(ready,msg){
   if(!b)return;
   b.disabled=!ready;
   b.classList.toggle("off",!ready);
-  if(!recogOn)b.textContent=ready?"🎤 Odpovedz":"🎤 Počkaj…";
+  if(!recogOn)b.textContent=ready?"🎤 Odpovedz":(piseSa()?"✍️ Píš prstom":"🎤 Počkaj…");
   if(msg&&ready&&!micMoze()&&msg.startsWith("🎤"))msg="👉 Klikni na správnu odpoveď.";
   if(msg)document.getElementById("voiceStat").textContent=msg;
 }
@@ -2084,8 +2127,9 @@ async function readFull(q,opts){
   // Počas čítania nesmie mikrofón počúvať. Po „Znova" počul z reproduktora
   // „možnosť jedna" a sám ju vybral ako odpoveď.
   stopRecog();
+  if(q.pise&&!audioOn){setVoiceReady(false,"");return;}
   if(!audioOn){setVoiceReady(true,"🎤 Povedz odpoveď alebo číslo možnosti.");spustiAutoMic();return;}
-  setVoiceReady(false,"🎧 Najprv si vypočuj otázku a odpovede.");
+  setVoiceReady(false,q.pise?"":"🎧 Najprv si vypočuj otázku a odpovede.");
   // Toto čítanie je odteraz „to platné". Ak medzitým začne ďalšie
   // (dieťa odpovedalo a appka prešla na novú otázku), toto sa ukončí.
   const mojaEpocha=++ttsEpoch;
@@ -2093,6 +2137,12 @@ async function readFull(q,opts){
   speaking=true;const cfg=voiceConfig();setNR("🎙️ Čítam otázku…");
   await primeVoices();               // hlasy môžu doraziť až teraz
   if(stale())return;                 // dieťa medzitým odpovedalo
+  if(q.pise){                        // písanie nemá možnosti ani hlasovú odpoveď
+    await new Promise(r=>spk(`${q.q} Začni pri bodke a choď za šípkou.`,r));
+    if(mojaEpocha!==ttsEpoch)return;
+    setNR("");speaking=false;setVoiceReady(false,"");
+    return;
+  }
   try{
   const intro=voiceMode==="story" ? "Poďme do Pandory. " : "";
   await new Promise(r=>spk(intro+(q.citaj||q.zobraz||q.q)+(q.tiche?(q.tvary?" Pozri sa na písmená a vyber.":" Pozri sa na obrázky a vyber."):""),r));
@@ -2149,7 +2199,7 @@ function toggleAudio(){
   if(audioOn){if(!answered)doRepeat();return;}   // po zapnutí otázku hneď prečítaj
   stopSpeech();setNR("");
   if(answered)listenForNext();
-  else{setVoiceReady(true,"🎤 Hlas čítania je vypnutý. Môžeš odpovedať hlasom.");spustiAutoMic();}
+  else if(!piseSa()){setVoiceReady(true,"🎤 Hlas čítania je vypnutý. Môžeš odpovedať hlasom.");spustiAutoMic();}
 }
 function doRepeat(){
   if(!quizRunning)return;
@@ -2288,13 +2338,15 @@ function ukazMicBtn(){
   if(answered)b.textContent=recogOn?"🔴 Povedz „ďalej\u201c":"🎤 Povedz „ďalej\u201c";
   else b.textContent=recogOn?"🔴 Počúvam…":(voiceReady?"🎤 Odpovedz":"🎤 Počkaj…");
 }
+// Pri písaní prstom nie je na čo odpovedať hlasom, mikrofón preto mlčí.
+function piseSa(){const q=questions[cur];return !!(quizRunning&&!answered&&q&&q.pise);}
 /* Mikrofón sa zapína sám, keď hlas dočíta možnosti. Predtým musel rodič
    alebo dieťa najprv kliknúť na „Odpovedz" — pri kvíze, ktorý má byť
    ovládaný hlasom, to bol krok navyše. Tlačidlo zostáva ako ručná
    možnosť (a ako spôsob, ako počúvanie zastaviť). */
 function spustiAutoMic(){
   if(!micMoze()||!autoMic||!micPovoleny||document.hidden)return;
-  if(!quizRunning||answered||recogOn||speaking)return;
+  if(!quizRunning||answered||recogOn||speaking||piseSa())return;
   if(autoMicPokusy>=2){                 // dva prázdne pokusy stačia
     setVoiceReady(true,"🎤 Stlač Odpovedz, keď chceš odpovedať hlasom.");
     return;
@@ -2333,6 +2385,7 @@ function toggleVoiceInput(){
     return;
   }
   if(recogOn){stopRecog();return;}   // druhé stlačenie počúvanie zastaví
+  if(piseSa()){document.getElementById("voiceStat").textContent="✍️ Teraz píš prstom po písmenku.";return;}
   if(speaking||!voiceReady){document.getElementById("voiceStat").textContent="🎧 Počkaj, kým dočítam otázku a odpovede.";return;}
   micPovoleny=true;                  // stlačenie tlačidla = nový pokus aj po zamietnutí
   autoMicPokusy=0;
@@ -2592,7 +2645,7 @@ function maybeBadges(q,isCorrect){
   if(!isCorrect)return;
   if(streak===3)addBadge("🔥 3 za sebou");
   if(streak===5)addBadge("🏅 5 za sebou");
-  const catCorrect=answeredLog.filter(x=>x.cat===q.cat&&x.ok).length;
+  const catCorrect=answeredLog.filter(x=>x.cat===q.cat&&x.ok&&!x.pis).length;
   if(catCorrect===3&&q.cat==="math")addBadge("🔢 Počtárka");
   if(catCorrect===3&&q.cat==="gen")addBadge("🌍 Znalkyňa sveta");
   if(catCorrect===3&&q.cat==="ava")addBadge("💙 Fanúšička Pandory");
@@ -2603,15 +2656,15 @@ function renderQ(){
   const q=questions[cur];
   if(!q)return;                                  // poistka proti prázdnemu stavu
   document.getElementById("stageTxt").textContent=trening?"💪 Precvičujeme chyby":getStage((cur+1)*30/questions.length).lbl;
-  document.getElementById("catTxt").innerHTML=q.tvary?'<span class="cat-label cat-gen">🔤 Písmená</span>':(CAT_LABELS[q.cat]||"");
+  document.getElementById("catTxt").innerHTML=q.pise?'<span class="cat-label cat-gen">✍️ Písanie</span>':q.tvary?'<span class="cat-label cat-gen">🔤 Písmená</span>':(CAT_LABELS[q.cat]||"");
   document.getElementById("diffTxt").textContent=trening?"💪 bez bodov":(DIFF_BADGE[q.diff]||"");
   document.getElementById("qText").textContent=q.zobraz||q.q;
   document.getElementById("feedback").textContent="";document.getElementById("feedback").className="feedback";
   document.getElementById("nextBtn").className="next-btn";document.getElementById("voiceStat").textContent="";setNR("");
   document.getElementById("qNum").textContent=cur+1;document.getElementById("qTot").textContent=questions.length;
   updStats();updProgress();
-  if(q.mathQ)showMath(q);else hideMath();ukazObrazok(q);
-  const opts=shuffle([{...q.a,correct:true},...q.w.map(x=>({...x,correct:false}))]);
+  if(q.mathQ)showMath(q);else hideMath();ukazObrazok(q);ukazPisanie(q);
+  const opts=q.pise?[]:shuffle([{...q.a,correct:true},...q.w.map(x=>({...x,correct:false}))]);   // písanie nemá možnosti
   const grid=document.getElementById("ansGrid");grid.innerHTML="";grid.className="ans-grid"+(opts.length>3?" two-col":"");
   opts.forEach((opt,i)=>{
     const b=makeBtn(opt);
@@ -2707,8 +2760,11 @@ function pickAnswer(btn,opt,isCorrect,q){
   }
   updSkipBtn();updStats();saveState();document.getElementById("nextBtn").className="next-btn show";
   citajVysvetlenie();
-  // Na menších telefónoch je spätná väzba aj tlačidlo Ďalej pod okrajom obrazovky.
-  // Jemne doroluj, nech dieťa hneď vidí, či odpovedalo správne, a ako pokračovať.
+  ukazDalej();
+}
+// Na menších telefónoch je spätná väzba aj tlačidlo Ďalej pod okrajom obrazovky.
+// Jemne doroluj, nech dieťa hneď vidí, či odpovedalo správne, a ako pokračovať.
+function ukazDalej(){
   setTimeout(()=>{
     const nb=document.getElementById("nextBtn");
     const fb=document.getElementById("feedback");
@@ -2727,6 +2783,44 @@ function ukazBody(n){
   el.className="pts-pop";el.textContent=`+${n}`;
   panel.appendChild(el);
   setTimeout(()=>el.remove(),1100);
+}
+/* PÍSANIE AKO ÚLOHA V KVÍZE
+   Nedá sa pokaziť: kto napíše písmeno, dostane body a dielik obrázka; kto nechce,
+   ide ďalej. Do úspešnosti sa preto neráta (`pis` v zázname odpovedí) — inak by
+   rodičovi zlepšovala percentá otázok, na ktoré treba vedieť odpoveď. */
+function ukazPisanie(q){
+  const box=document.getElementById("pisKviz");
+  box.classList.toggle("show",!!q.pise);box.classList.remove("hotove");
+  if(!q.pise){pisKvizPlocha.zavri();return;}
+  poPisme(()=>{if(questions[cur]===q&&!answered)pisKvizPlocha.zacni(q.pise,true);});
+}
+const VELA_USMERNENI=3;                // od toľkých sa písmeno vráti v ďalšom kvíze
+function hotovePisanie(usmerneni){
+  const q=questions[cur];
+  if(!quizRunning||answered||!q||!q.pise)return;
+  answered=true;voiceReady=false;stopSpeech();stopRecog();setVoiceReady(false,"");setNR("");
+  document.getElementById("voiceStat").textContent="";
+  document.getElementById("pisKviz").classList.add("hotove");
+  answeredLog.push({cat:q.cat,skill:q.skill,ok:true,pis:true,q:q.q});
+  zapisChybu(q,usmerneni<VELA_USMERNENI);
+  const zisk=POINTS[q.diff]||10,m=pickMsg(PRAISE_PISANIE,lastPraise);lastPraise=m.idx;
+  score+=zisk;ukazBody(zisk);
+  for(let k=0;k<Math.round(TILES/questions.length);k++)revealTile();
+  const fb=document.getElementById("feedback");
+  fb.innerHTML=`${svgIskierka("radost")}⭐ ${m.txt} ⭐`;fb.className="feedback fb-ok";
+  showLearning(q.explain);
+  if(answeredLog.filter(x=>x.pis&&x.ok).length===2)addBadge("✍️ Šikovná ruka");
+  vysvetlenie=`${m.txt} ${q.explain}`;
+  updSkipBtn();updStats();saveState();document.getElementById("nextBtn").className="next-btn show";
+  citajVysvetlenie();
+  ukazDalej();
+}
+function vynechajPisanie(){
+  const q=questions[cur];
+  if(!quizRunning||answered||!q||!q.pise)return;
+  stopSpeech();stopRecog();answered=true;
+  answeredLog.push({cat:q.cat,skill:q.skill,ok:false,pis:true,q:q.q});
+  nextQ();
 }
 function nextQ(){
   if(!quizRunning||!answered)return;
@@ -2824,7 +2918,8 @@ function showEnd(){
   revealAllTiles();                   // odmena: obrázok sa dokreslí celý
   const endImg=document.getElementById("endImg");
   if(endImg)endImg.src=AVATAR_IMAGES[imgIdx]||AVATAR_IMAGES[0];
-  const total=answeredLog.length||questions.length,p=pct(corr,total);
+  const hodnotene=answeredLog.filter(x=>!x.pis),pisane=answeredLog.filter(x=>x.pis);
+  const total=hodnotene.length||questions.filter(q=>!q.pise).length,p=pct(corr,total);
   bestScore=Math.max(bestScore,score);localStorage.setItem("avatarQuizBestScore",String(bestScore));updStats();
   ulozHistoriu();
   // Obrázok do albumu je len za dohraný kvíz, nie za tlačidlo Koniec.
@@ -2834,9 +2929,9 @@ function showEnd(){
   let stars="⭐",trophy="🌟",title="Dobrý tréning";
   if(p>=90){stars="⭐⭐⭐";trophy="🏆";title="Fantastické!";}else if(p>=75){stars="⭐⭐";trophy="🥈";title="Veľmi dobrá práca";}else if(p>=55){stars="⭐";trophy="🎉";title="Pekný pokus";}else{trophy="💪";title="Ešte potrénujeme";}
   document.getElementById("endTrophy").textContent=trophy;document.getElementById("endTitle").textContent=title;document.getElementById("endStars").textContent=stars;
-  document.getElementById("endScore").textContent=`${score} bodov · správne ${corr} z ${total} (${p}%) · najdlhšia séria ${bestStreak}`;
+  document.getElementById("endScore").textContent=`${score} bodov · správne ${corr} z ${total} (${p}%)${pisane.length?` · napísané písmenká ${pisane.filter(x=>x.ok).length} z ${pisane.length}`:""} · najdlhšia séria ${bestStreak}`;
   const catTot={math:0,gen:0,ava:0},catOk={math:0,gen:0,ava:0},skills={};
-  answeredLog.forEach(x=>{catTot[x.cat]++;if(x.ok)catOk[x.cat]++;const key=x.skill||CAT_NAMES[x.cat];skills[key]=skills[key]||{ok:0,total:0};skills[key].total++;if(x.ok)skills[key].ok++;});
+  hodnotene.forEach(x=>{catTot[x.cat]++;if(x.ok)catOk[x.cat]++;const key=x.skill||CAT_NAMES[x.cat];skills[key]=skills[key]||{ok:0,total:0};skills[key].total++;if(x.ok)skills[key].ok++;});
   const catHtml=["math","gen","ava"].map(c=>{const v=pct(catOk[c],catTot[c]);return `<div class="stat-line"><span>${CAT_NAMES[c]}</span><strong>${catOk[c]}/${catTot[c]} (${v}%)</strong></div><div class="progress-mini"><span style="width:${v}%"></span></div>`;}).join("");
   document.getElementById("endStrong").innerHTML=`<h3>📊 Výsledok podľa oblastí</h3>${catHtml}`;
   // Slabinu vyhlásime len tam, kde bola aspoň jedna chyba a zároveň dosť otázok
@@ -2929,7 +3024,7 @@ function ulozHistoriu(){
   // Kvíz ukončený hneď na začiatku (tlačidlom Koniec) sa do štatistiky nepočíta —
   // inak by rodičovi kazil dlhodobý prehľad.
   if(!answeredLog.length)return;
-  answeredLog.forEach(x=>{
+  answeredLog.filter(x=>!x.pis).forEach(x=>{
     const k=x.skill||CAT_NAMES[x.cat]||"ostatné";
     if(!historia[k])historia[k]={ok:0,total:0};
     historia[k].total++;
@@ -3095,40 +3190,294 @@ function otvorAlbum(){
   document.getElementById("albumZavri").focus();
 }
 /* PÍSANIE PRSTOM
-   Dieťa prechádza prstom po bledom písanom písmene na linajkách. Nie je to skúška:
-   žiadne body ani „zle". Keď prejde väčšinu písmena, pochválime ho; kým nie,
-   appka mlčí. Smer a poradie ťahov nekontroluje — to vie ukázať len rodič. */
-let pisPismeno="A",pisVelke=true,pisTahy=[],pisHotove=new Set(),pisMaska=null;
-const PIS_HRUBKA=6;                    // v jednotkách plochy 100 × 76
+   Dieťa prechádza prstom po bledom písanom písmene. Appka pozná poradie a smer ťahov:
+   čo ide správne, sa vyfarbí na zeleno; keď prst zíde z cesty alebo ide opačne, stopa
+   je oranžová a bodka so šípkou ukážu, kde pokračovať. Nikdy nepovie „zle" a hotovú
+   časť nezmaže — stačí sa vrátiť k bodke, netreba ani zdvihnúť prst. */
+// Ťahy v poloviciach jednotky plochy 100 × 76, v smere písania; „|" je zdvihnutie prsta.
+// Stredy čiar sú z vloženého písma. Ak sa písmo zmení, treba ich odvodiť znova.
+const TAHY={
+  A:"136,40 133,35 130,33 122,29 112,27 102,30 91,37 84,44 77,55 72,68 71,82 71,88 73,93 77,97 82,100 86,101 92,101 98,99 105,95 121,78 125,72 130,59 132,57 130,59 122,78 120,96 122,100 126,101 131,98 136,93",
+  B:"102,39 99,43 85,88 80,97 76,100 71,101 66,99 62,94|80,41 91,33 98,30 104,29 123,27 130,29 134,32 137,37 138,42 137,46 133,51 128,55 122,59 114,61 107,62 105,63 110,62 116,62 121,64 126,67 129,70 131,74 131,79 130,85 128,89 124,93 119,97 114,100 102,101 95,100 92,98",
+  C:"142,34 137,31 127,28 117,28 107,31 100,36 91,46 87,54 84,63 82,78 82,86 86,93 93,99 102,101 111,101 119,96 129,88",
+  D:"99,40 98,42 84,85 79,95 76,99 71,101 67,100 64,97 64,95 66,92 69,90 72,90 79,92 97,100 102,101 111,101 118,98 126,93 133,86 137,78 141,68 142,59 141,50 138,42 133,36 124,30 115,28 106,27 97,29 89,32 81,38 78,43",
+  E:"134,35 130,32 124,29 118,28 113,27 107,29 102,31 99,35 96,39 93,45 93,50 95,54 98,58 102,61 106,62 118,62 119,62 118,62 102,63 91,68 86,73 82,78 80,83 80,89 82,94 86,98 92,101 98,102 106,101 111,98 118,93 123,88",
+  F:"110,29 110,34 101,64 89,95 85,100 79,101 74,99 70,94|85,40 88,36 91,33 100,29 115,28 146,28|102,64 130,64",
+  G:"136,35 132,32 128,30 118,28 110,28 99,31 90,38 80,50 76,58 73,68 73,80 74,86 76,90 79,94 83,97 88,99 94,99 99,98 105,95 120,82 124,77 128,67 131,64 129,66 123,79 119,98 115,107 110,123 106,133 101,138 96,140 91,139 88,134 88,130 90,126 98,117 106,110 114,106 120,100 136,92",
+  H:"76,37 85,30 91,28 94,29 96,31 98,34 97,38 88,69 79,94 76,98 73,101 69,101 65,99 64,95 65,90 68,84 74,79 89,71 98,68 123,58 138,51 143,47 148,42 149,36 148,31 145,29 143,29 138,32 133,39 129,53 125,62 116,91 116,95 117,98 119,100 123,101 130,99 134,95 136,92",
+  I:"98,35 107,30 111,29 125,30 128,30 131,26 129,29 111,86 106,95 101,100 94,101 89,100 82,94",
+  J:"94,35 98,31 102,29 120,30 123,30 127,26 123,31 102,99 98,107 95,118 90,132 85,138 82,140 78,140 75,139 73,137 72,134 72,131 75,123 83,115 97,106 103,100 119,93 120,91",
+  K:"81,36 86,32 94,28 98,29 101,31 102,34 102,38 95,62 85,90 80,98 76,101 71,101 65,97 64,94|142,27 110,54 98,62 109,90 114,99 118,101 124,101 129,98 134,93",
+  L:"82,42 88,46 97,50 107,52 115,52 121,51 126,48 131,44 133,39 133,35 132,32 129,30 126,28 118,28 111,33 106,39 101,49 84,95 81,99 78,101 74,101 70,99 68,96 69,93 72,91 76,90 82,91 102,100 108,101 114,101 118,99 123,96 129,89 130,87",
+  M:"61,38 69,31 75,28 78,29 80,31 81,38 81,42 74,59 61,101 58,103 61,101 76,54 80,44 83,41 95,31 100,29 106,28 110,29 113,32 115,37 115,43 96,100 93,103 96,100 109,59 115,45 129,31 137,28 142,28 146,30 149,34 150,38 148,49 135,87 133,97 136,100 140,101 145,98 149,93",
+  N:"76,38 84,30 90,28 93,28 94,30 96,34 94,46 87,63 76,100 74,102 76,99 88,62 94,47 112,31 116,29 122,28 127,28 131,30 134,34 135,38 133,47 120,88 119,97 121,100 125,101 130,98 134,93",
+  O:"96,31 87,40 79,51 76,62 74,77 74,84 76,90 82,96 90,100 99,102 108,100 116,96 124,89 132,77 135,69 138,54 138,44 136,37 133,32 128,29 122,28 116,29 110,32 104,37 98,44",
+  P:"105,39 102,43 90,82 83,96 78,100 74,101 68,98 65,94|83,41 91,35 98,31 106,29 116,27 124,27 130,29 135,32 139,36 142,42 142,49 140,54 136,59 130,64 122,67 115,69 103,71",
+  R:"99,40 98,42 83,89 79,96 74,100 70,101 64,99 60,94|79,41 83,38 90,33 98,30 104,28 114,28 122,28 127,30 132,33 135,38 136,43 135,49 132,54 126,60 119,64 110,66 104,66 103,66 106,68 113,92 117,99 122,101 126,101 131,98 135,94",
+  S:"79,54 83,56 96,61 107,62 119,61 127,58 134,54 141,47 144,41 143,34 139,29 132,28 125,30 119,36 114,46 100,88 96,96 90,100 84,101 77,99 71,94",
+  T:"118,29 118,34 117,39 101,87 97,95 93,100 87,101 82,99 78,94|86,40 88,37 92,33 100,29 123,28 147,28",
+  U:"77,38 84,31 89,28 93,29 96,32 96,39 82,82 80,90 81,95 85,99 89,101 94,101 100,99 106,96 117,86 120,83 124,72 139,29 141,26 139,29 119,90 119,97 121,100 123,101 125,101 128,99 132,96 134,93",
+  V:"78,37 86,30 90,28 93,29 96,33 95,40 84,83 83,90 83,96 86,99 90,101 94,101 102,98 109,93 116,84 123,72 131,54 137,37 139,30 136,26 139,29 150,33 153,33",
+  Y:"78,37 86,30 90,28 95,29 98,32 97,38 85,76 84,85 85,90 88,93 92,95 98,95 104,93 109,90 122,78 127,66 140,30 142,27 143,26 140,28 138,34 127,67 122,81 118,98 114,106 110,119 106,131 101,138 94,140 91,140 89,138 87,135 87,131 91,123 99,114 113,105 119,99 134,92",
+  Z:"88,36 97,30 104,28 110,28 122,30 130,32 137,30 140,27 133,33 126,41 92,77 73,97 66,102 73,98 78,97 86,97 102,101 113,101 118,99 122,96 128,90 129,87",
+  a:"115,69 110,67 102,66 96,68 91,72 87,76 84,82 82,93 83,97 86,100 89,101 93,101 98,98 108,89 112,81 116,68 119,65 116,68 109,90 108,95 109,99 112,101 116,100 119,97",
+  b:"63,102 72,99 85,90 91,82 101,71 107,62 115,49 119,36 118,32 116,29 113,28 110,29 106,33 103,41 94,68 91,79 87,89 87,94 89,99 94,101 101,100 106,97 112,90 115,82 117,74 116,66",
+  c:"118,70 115,67 108,66 103,66 99,68 95,71 92,75 88,86 87,90 88,94 91,98 95,101 99,101 104,101 108,99 113,94",
+  d:"114,69 112,67 105,66 100,66 96,67 89,73 83,82 81,89 81,94 84,99 87,101 91,101 95,100 108,89 112,81 115,70 130,26 108,94 108,98 111,101 116,100 119,97",
+  e:"72,102 81,100 90,96 98,91 105,84 109,78 110,72 109,69 107,67 102,66 96,70 91,78 90,87 92,95 97,100 103,101 110,100 114,97 117,94",
+  f:"70,103 93,93 98,83 106,76 112,67 121,51 125,40 125,34 124,31 121,28 118,28 114,31 111,37 99,74 97,86 91,98 81,133 82,138 84,140 86,140 91,137 94,131 98,113 98,102 96,92 97,89 100,88 112,88",
+  g:"115,69 111,67 102,66 97,67 92,70 88,74 85,80 83,86 82,91 83,95 85,99 88,101 92,101 98,99 108,90 113,81 117,68 120,65 117,68 109,91 106,105 95,133 90,139 84,140 81,140 78,138 77,136 77,133 80,126 86,120 101,110 107,106 118,101",
+  h:"62,102 65,101 69,98 85,82 92,72 100,65 109,53 114,43 116,36 115,31 113,29 110,28 106,30 102,37 89,78 85,86 80,101 78,103 80,101 86,83 91,72 96,69 107,66 113,67 115,69 116,72 116,78 111,94 111,99 113,101 117,101 120,99 122,97",
+  i:"106,65 104,67 97,90 96,96 97,99 100,101 103,100 107,97|111,46",
+  j:"106,65 94,105 90,113 87,124 83,133 78,138 74,140 69,139 67,134 70,126 76,119 82,115 89,111 95,105 103,102 105,101|112,45",
+  k:"66,102 70,101 74,98 89,83 92,78 96,70 104,64 113,52 118,43 120,36 120,31 117,29 115,28 113,28 110,30 106,38 94,74 89,86 85,100 84,102 85,100 90,83 96,70 100,68 111,67 115,68 116,71 114,75 110,79 97,86 97,90 99,94 103,100 106,101 110,101 113,100 115,97",
+  l:"72,102 80,100 93,91 99,83 109,73 116,63 124,50 127,38 127,34 126,31 124,29 121,28 117,31 113,37 102,70 100,79 94,92 94,97 97,101 101,101 106,97",
+  m:"62,74 68,68 72,67 75,68 77,71 76,79 67,102 72,87 76,80 89,68 96,66 99,67 101,69 102,72 102,77 95,99 92,103 94,101 99,86 103,79 115,69 121,66 124,66 127,68 129,73 128,78 123,94 123,98 126,101 130,101 134,97",
+  n:"75,74 79,69 84,67 87,67 89,71 89,79 81,101 79,102 81,101 85,87 89,79 102,69 108,66 111,66 114,68 116,73 116,78 110,94 111,98 113,101 117,101 120,99 122,97",
+  o:"113,69 109,67 100,66 94,69 89,74 86,81 84,90 86,95 90,99 94,101 101,101 106,99 110,94 114,87 115,79 115,73 113,69",
+  p:"94,65 91,67 89,79 83,93 67,142 83,92 88,80 90,77 104,67 109,66 113,67 116,71 116,75 109,93 109,97 111,100 114,101 117,100 120,97",
+  r:"65,102 67,102 74,99 82,90 92,73 94,62 94,66 96,68 99,68 109,67 113,69 114,72 113,75 107,92 106,97 108,100 112,101 114,100 118,97",
+  s:"65,102 68,102 72,100 79,94 91,79 97,70 99,63 101,61 99,65 99,70 107,87 108,92 107,96 104,100 99,102 92,102 87,99",
+  t:"65,102 69,101 75,97 89,81 107,54 115,45 124,26 115,46 112,61 98,101 100,97 100,95 97,93 94,93 93,95 95,98 100,98 107,96 118,90 130,80",
+  u:"92,65 85,85 83,94 83,97 85,99 90,101 94,101 98,98 109,88 113,82 119,65 110,88 109,95 110,99 113,101 117,100 120,97",
+  v:"78,74 86,67 89,67 91,68 92,74 88,89 88,95 89,98 91,100 94,101 98,101 102,100 106,97 113,87 116,76 116,67 115,66",
+  y:"76,74 79,70 83,67 86,67 89,68 89,74 84,90 84,95 85,98 87,100 90,101 93,101 98,99 110,89 114,81 120,65 111,90 108,104 104,112 101,124 97,133 92,138 86,140 83,140 80,139 79,137 78,134 81,127 88,119 103,110 109,105 120,100",
+  z:"90,69 98,67 116,67 117,66 85,99 81,102 86,99 96,101 107,100 109,98",
+};
+const PIS_CESTA=7.5,PIS_ZACIATOK=11,PIS_DOPREDU=18;   // tolerancie v jednotkách plochy, prst je hrubý
+function poPisme(fn){                    // plátno pozná vložené písmo až po načítaní
+  if(document.fonts&&document.fonts.load)document.fonts.load("40px PisanePismo","Aa").then(fn,fn);else fn();
+}
+// Jedna plocha na písanie. Rovnaká je v cvičení aj v kvíze, líši sa len tým, čo po dopísaní.
+function vytvorPisanie(platnoId,spravaId,poHotovom){
+  const cv=document.getElementById(platnoId),sprava=document.getElementById(spravaId);
+  const vzd=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  let znak="",tahy=[],pohlad={x:0,y:0,z:1},akt=0,prst=null,pise=false,mimo=false,stopa=[],posl=null,
+      usmerneni=0,hotovo=false,ukazka=null,poslHlas=0,beh=0;
+  // Malé písmená sú na linajkách drobné, preto sa priblížia, aby ich prst nezakryl.
+  function pripravTahy(c){
+    const body=TAHY[c].split("|").map(t=>t.split(" ").map(b=>b.split(",").map(n=>n/2))),vsetky=body.flat();
+    const x=vsetky.map(b=>b[0]),y=vsetky.map(b=>b[1]),x0=Math.min(...x),x1=Math.max(...x),y0=Math.min(...y),y1=Math.max(...y);
+    const z=Math.min(1.9,Math.max(1,Math.min(78/(x1-x0),58/(y1-y0))));
+    pohlad={z,x:50-(x0+x1)/2*z,y:38-(y0+y1)/2*z};
+    return body.map(t=>{
+      const v=t.map(([a,b])=>[a*z+pohlad.x,b*z+pohlad.y]),von=[v[0]];
+      let zv=0;
+      for(let i=1;i<v.length;i++){       // body po jednej jednotke, aby index bol vzdialenosť
+        const d=vzd(v[i-1],v[i]);let k=1-zv;
+        for(;k<=d;k++)von.push([v[i-1][0]+(v[i][0]-v[i-1][0])*k/d,v[i-1][1]+(v[i][1]-v[i-1][1])*k/d]);
+        zv=d-(k-1);
+      }
+      if(v.length>1&&zv>.3)von.push(v[v.length-1]);
+      return {b:von,poz:0,hotovy:false};
+    });
+  }
+  function zacni(c,sUkazkou){
+    znak=c;tahy=pripravTahy(c);akt=0;prst=null;pise=false;mimo=false;stopa=[];usmerneni=0;hotovo=false;
+    povedz("");
+    if(sUkazkou&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))ukaz();
+    else{ukazka=null;bez();}
+  }
+  function povedz(t,usmernenie){sprava.textContent=t;sprava.classList.toggle("usmerni",!!usmernenie);}
+  // Usmernenie nahlas najviac raz za štyri sekundy, inak by hlas skákal sám sebe do reči.
+  function usmerni(t){
+    usmerneni++;povedz(`👉 ${t}`,true);
+    if(Date.now()-poslHlas<4000)return;
+    poslHlas=Date.now();
+    if(speaking){stopSpeech();setNR("");}
+    spk(t);
+  }
+  function smer(t,i,o){const a=t.b[Math.max(0,Math.min(t.b.length-1,i))],b=t.b[Math.max(0,Math.min(t.b.length-1,i+o))];return [b[0]-a[0],b[1]-a[1]];}
+  // Posun po ťahu. Hľadá sa len kúsok dopredu; diaľka má pokutu, aby sa pri kríženiach
+  // a pri obťahovaní tej istej čiary späť nepreskočila časť písmena.
+  function krok(p){
+    const t=tahy[akt];let naj=-1,cena=1e9;
+    for(let i=t.poz;i<=Math.min(t.b.length-1,t.poz+PIS_DOPREDU);i++){
+      const d=vzd(p,t.b[i]),c=d+(i-t.poz)*.18;
+      if(d<=PIS_CESTA&&c<cena){cena=c;naj=i;}
+    }
+    if(naj<0){
+      if(!mimo){
+        mimo=true;stopa=[t.b[t.poz]];
+        const s=smer(t,t.poz,6),v=[p[0]-t.b[t.poz][0],p[1]-t.b[t.poz][1]];
+        usmerni(s[0]*v[0]+s[1]*v[1]<0?"Skús to opačným smerom, za šípkou.":"Vráť sa k bodke a choď za šípkou.");
+      }
+      bludi(p);return;
+    }
+    // Späť na cestu sa dá len pri bodke — nie skratkou cez inú časť písmena.
+    if(mimo){
+      if(vzd(p,t.b[t.poz])>PIS_CESTA){bludi(p);return;}
+      mimo=false;stopa=[];povedz("");
+    }
+    t.poz=naj;
+    if(t.poz>=t.b.length-3)dokonciTah(t);
+  }
+  // Kto zablúdi priďaleko, začne od bodky novým dotykom. Inak by sa písmeno
+  // dalo „napísať" dlhým čmáraním, ktoré bodku občas trafí náhodou.
+  function bludi(p){
+    stopa.push(p);
+    if(stopa.length>45){pise=false;povedz("👉 Zdvihni prst a začni pri bodke.",true);}
+  }
+  function dokonciTah(t){
+    t.poz=t.b.length-1;t.hotovy=true;pise=false;mimo=false;stopa=[];
+    akt=tahy.findIndex(x=>!x.hotovy);
+    if(akt<0){akt=0;hotovo=true;povedz("");poHotovom(znak,usmerneni);}
+    else povedz("👍 Výborne. Teraz ďalší ťah.");
+  }
+  function dotyk(p){
+    ukazka=null;posl=p;
+    // Začatý ťah pokračuje od bodky. Nezačaté sa dajú písať v ľubovoľnom poradí —
+    // v ktorom poradí ich učí škola, sa môže líšiť.
+    const zaciatky=tahy.map((t,i)=>({i,d:t.hotovy?1e9:vzd(p,t.b[t.poz])-(i===akt?3:0)})).sort((a,b)=>a.d-b.d);
+    if(zaciatky[0].d>PIS_ZACIATOK){
+      stopa=[p];mimo=true;pise=true;
+      usmerni(tahy[akt].poz?"Pokračuj od bodky.":"Začni pri bodke.");
+      return;
+    }
+    akt=zaciatky[0].i;pise=true;mimo=false;stopa=[];povedz("");
+    if(tahy[akt].b.length===1)dokonciTah(tahy[akt]);
+    else krok(p);
+  }
+  function tahaj(p){
+    if(!pise||hotovo)return;
+    const d=vzd(posl,p),n=Math.max(1,Math.ceil(d/1.5)),z=posl;posl=p;   // rýchly prst preskakuje body
+    for(let i=1;i<=n&&pise;i++)krok([z[0]+(p[0]-z[0])*i/n,z[1]+(p[1]-z[1])*i/n]);
+  }
+  function pusti(){
+    // Kúsok pred koncom už stačí, dieťa nemusí trafiť presne posledný bod.
+    const t=tahy[akt];
+    if(pise&&!mimo&&t&&!t.hotovy&&t.b.length>20&&t.poz>=t.b.length-9){dokonciTah(t);return;}
+    pise=false;mimo=false;stopa=[];
+  }
+
+  function ciara(ctx,m,b,od,po){
+    if(!b.length)return;
+    ctx.beginPath();ctx.moveTo(b[od][0]*m,b[od][1]*m);
+    for(let i=od+1;i<=po;i++)ctx.lineTo(b[i][0]*m,b[i][1]*m);
+    if(od===po)ctx.lineTo(b[od][0]*m+.1,b[od][1]*m);
+    ctx.stroke();
+  }
+  function kruh(ctx,m,p,r,f){ctx.fillStyle=f;ctx.beginPath();ctx.arc(p[0]*m,p[1]*m,r*m,0,6.284);ctx.fill();}
+  function kresli(cas){
+    const sir=cv.clientWidth;
+    if(!sir||!tahy.length)return;
+    const w=Math.round(sir*Math.min(window.devicePixelRatio||1,2)),h=Math.round(w*.76),m=w/100,ctx=cv.getContext("2d"),{x,y,z}=pohlad;
+    if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
+    ctx.clearRect(0,0,w,h);
+    ctx.lineCap=ctx.lineJoin="round";
+    const pismo=()=>{ctx.font=`${40*z*m}px PisanePismo`;ctx.textAlign="center";ctx.fillText(znak,(50*z+x)*m,(52*z+y)*m);};
+    // Prejdená cesta sa kreslí hrubšie a oreže sa na tvar písmena, aby výplň presne
+    // sedela; bledé písmeno a linajky sa potom doplnia pod ňu.
+    ctx.lineWidth=5.6*z*m;ctx.strokeStyle="#16a34a";
+    tahy.forEach(t=>{if(t.hotovy||t.poz>0)ciara(ctx,m,t.b,0,t.poz);});
+    if(ukazka){                          // svetielko prejde celé písmeno v správnom smere
+      const [i,k]=ukazka.kde;
+      ctx.strokeStyle="#7dd3fc";
+      for(let n=0;n<=i&&n<tahy.length;n++)ciara(ctx,m,tahy[n].b,0,n<i?tahy[n].b.length-1:k);
+    }
+    ctx.fillStyle="#16a34a";
+    ctx.globalCompositeOperation="destination-in";pismo();
+    if(hotovo){ctx.globalCompositeOperation="source-over";pismo();}
+    ctx.globalCompositeOperation="destination-over";
+    ctx.fillStyle="#cbd5e1";pismo();
+    ctx.strokeStyle="#93c5fd";ctx.lineWidth=.6*m;
+    [13,32,52].forEach(l=>{const yy=(l*z+y)*m;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(w,yy);ctx.stroke();});
+    ctx.globalCompositeOperation="source-over";
+    if(hotovo)return;
+    if(ukazka){
+      const [i,k]=ukazka.kde;
+      kruh(ctx,m,tahy[i].b[k],4.6,"rgba(125,211,252,.55)");kruh(ctx,m,tahy[i].b[k],2.6,"#0284c7");
+      return;
+    }
+    if(stopa.length>1){ctx.strokeStyle="rgba(249,115,22,.75)";ctx.lineWidth=3.4*m;ciara(ctx,m,stopa,0,stopa.length-1);}
+    const t=tahy[akt],b=t.b[t.poz],pulz=(pise&&!mimo)?0:.5+.5*Math.sin(cas/260);
+    // Šípka ukazuje kúsok cesty, nie rovný smer — pri slučke by inak mierila vedľa.
+    if(t.b.length>1){
+      const k=Math.min(t.b.length-1,t.poz+13),a=t.b[k],s=smer(t,k-3,3),d=Math.hypot(...s)||1,u=[s[0]/d,s[1]/d];
+      if(k-t.poz>4){
+        ctx.strokeStyle="#0369a1";ctx.lineWidth=1.5*m;ciara(ctx,m,t.b,t.poz,k);
+        ctx.fillStyle="#0369a1";ctx.beginPath();
+        [[3.6,0],[-1.8,3],[-1.8,-3]].forEach(([q,e],i)=>ctx[i?"lineTo":"moveTo"]((a[0]+u[0]*q-u[1]*e)*m,(a[1]+u[1]*q+u[0]*e)*m));
+        ctx.closePath();ctx.fill();
+      }
+    }
+    if(pulz)kruh(ctx,m,b,3.4+2.6*pulz,mimo?"rgba(249,115,22,.35)":"rgba(3,105,161,.28)");
+    kruh(ctx,m,b,3,mimo?"#ea580c":"#0369a1");kruh(ctx,m,b,1.2,"#fff");
+  }
+  // Slučka kreslenia beží, len kým je plocha viditeľná a písmeno nie je hotové.
+  function bez(){
+    const moj=++beh;
+    (function dalsi(){
+      if(moj!==beh)return;
+      const cas=performance.now();
+      if(ukazka){
+        let n=(cas-ukazka.od)/1000*ukazka.rychlost,i=0;
+        while(i<tahy.length&&n>=tahy[i].b.length+8){n-=tahy[i].b.length+8;i++;}
+        if(i>=tahy.length){ukazka=null;povedz("✍️ Teraz ty. Začni pri bodke.");}else ukazka.kde=[i,Math.min(tahy[i].b.length-1,Math.floor(n))];
+      }
+      kresli(cas);
+      if(!hotovo&&cv.clientWidth)requestAnimationFrame(dalsi);
+    })();
+  }
+  function ukaz(){
+    if(hotovo||!tahy.length)return;
+    const dlzkaTahov=tahy.reduce((a,t)=>a+t.b.length+8,0);
+    pusti();povedz("👀 Pozri sa, kadiaľ ide svetielko.");
+    ukazka={od:performance.now(),rychlost:Math.max(45,dlzkaTahov/3.6),kde:[0,0]};bez();
+  }
+  const bod=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*76];};
+  cv.addEventListener("pointerdown",e=>{
+    if(prst!==null||hotovo||!tahy.length)return;               // dlaň položená na displeji nesmie čmárať
+    prst=e.pointerId;try{cv.setPointerCapture(prst);}catch(_){}
+    dotyk(bod(e));e.preventDefault();
+  });
+  cv.addEventListener("pointermove",e=>{
+    if(e.pointerId!==prst)return;
+    const z=e.getCoalescedEvents?e.getCoalescedEvents():[];
+    (z.length?z:[e]).forEach(x=>tahaj(bod(x)));
+  });
+  ["pointerup","pointercancel","lostpointercapture"].forEach(n=>cv.addEventListener(n,e=>{
+    if(e.pointerId!==prst)return;
+    prst=null;pusti();
+  }));
+  addEventListener("resize",()=>kresli(performance.now()));
+  return {zacni,ukaz,zotri:()=>{if(znak)zacni(znak);},
+    zavri:()=>{beh++;tahy=[];prst=null;pusti();ukazka=null;povedz("");},
+    stav:()=>({znak,akt,hotovo,usmerneni,mimo:!!mimo,ukazka:!!ukazka,pohlad,tahy:tahy.map(t=>({b:t.b,poz:t.poz,hotovy:t.hotovy}))})};
+}
+const pisKvizPlocha=vytvorPisanie("pisKvizPlatno","pisKvizSprava",(c,n)=>hotovePisanie(n));
+const pisPlocha=vytvorPisanie("platno","pisanieSprava",c=>{
+  pisHotove.add(c);ukazPisRad();
+  const m=PRAISE_PISANIE[Math.floor(Math.random()*PRAISE_PISANIE.length)];
+  document.getElementById("pisanieSprava").textContent=`⭐ ${m}`;spk(m);
+});
+let pisPismeno="A",pisVelke=true,pisHotove=new Set();
 function otvorPisanie(){
   stopSpeech();stopRecog();
   const rad=document.getElementById("pismenaRad");rad.innerHTML="";
   Object.keys(PISMENA).forEach(V=>{
     const b=document.createElement("button");b.textContent=V;b.dataset.pismeno=V;b.setAttribute("aria-label",`Písmeno ${V}`);
-    b.addEventListener("click",()=>{pisPismeno=V;zacniPismeno(true);});rad.appendChild(b);
+    b.addEventListener("click",()=>{pisPismeno=V;zacniPismeno();});rad.appendChild(b);
   });
   document.getElementById("pisanie").classList.add("show");
   document.getElementById("pisanieZavri").focus();
-  // Písmo je vložené v stránke, ale plátno ho pozná až po načítaní.
-  const kresli=()=>zacniPismeno(true);
-  if(document.fonts&&document.fonts.load)document.fonts.load("40px PisanePismo","Aa").then(kresli,kresli);else kresli();
+  poPisme(zacniPismeno);
 }
 function zavriPisanie(){
   const d=document.getElementById("pisanie");
   if(!d.classList.contains("show"))return;
-  d.classList.remove("show");stopSpeech();
+  d.classList.remove("show");pisPlocha.zavri();stopSpeech();
 }
 function posunPismeno(o){
-  const v=Object.keys(PISMENA);pisPismeno=v[(v.indexOf(pisPismeno)+o+v.length)%v.length];zacniPismeno(true);
+  const v=Object.keys(PISMENA);pisPismeno=v[(v.indexOf(pisPismeno)+o+v.length)%v.length];zacniPismeno();
 }
-function zmenTvar(){pisVelke=!pisVelke;zacniPismeno(true);}
+function zmenTvar(){pisVelke=!pisVelke;zacniPismeno();}
 function pisZnak(){return pisVelke?pisPismeno:pisPismeno.toLowerCase();}
-function zacniPismeno(povedz){
-  pisTahy=[];pisMaska=null;
-  document.getElementById("pisanieSprava").textContent="";
+function zacniPismeno(){
+  if(!document.getElementById("pisanie").classList.contains("show"))return;   // medzitým sa zavrelo
   document.getElementById("pisanieTvar").textContent=pisVelke?`Malé ${pisPismeno.toLowerCase()}`:`Veľké ${pisPismeno}`;
-  ukazPisRad();kresliPlatno();
-  if(povedz===true)spk(`Napíš ${pisVelke?"veľké":"malé"} písané „${pisZnak()}“.`);
+  ukazPisRad();pisPlocha.zacni(pisZnak(),true);
+  spk(`Napíš ${pisVelke?"veľké":"malé"} písané „${pisZnak()}“.`);
 }
 function ukazPisRad(){
   document.querySelectorAll("#pismenaRad button").forEach(b=>{
@@ -3137,55 +3486,6 @@ function ukazPisRad(){
     b.classList.toggle("hotove",pisHotove.has(V)&&pisHotove.has(V.toLowerCase()));
   });
 }
-function pisText(ctx,m){ctx.font=`${40*m}px PisanePismo`;ctx.textAlign="center";ctx.fillText(pisZnak(),50*m,52*m);}
-function pisCiary(ctx,m){
-  ctx.lineWidth=PIS_HRUBKA*m;ctx.lineCap=ctx.lineJoin="round";
-  pisTahy.forEach(t=>{ctx.beginPath();t.forEach(([x,y],i)=>i?ctx.lineTo(x*m,y*m):ctx.moveTo(x*m,y*m));if(t.length===1)ctx.lineTo(t[0][0]*m+.1,t[0][1]*m);ctx.stroke();});
-}
-function kresliPlatno(){
-  const cv=document.getElementById("platno"),sir=cv.clientWidth;
-  if(!sir)return;
-  const w=Math.round(sir*Math.min(window.devicePixelRatio||1,2)),h=Math.round(w*.76),m=w/100,ctx=cv.getContext("2d");
-  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
-  ctx.clearRect(0,0,w,h);
-  ctx.strokeStyle="#93c5fd";ctx.lineWidth=.6*m;
-  [13,32,52].forEach(y=>{ctx.beginPath();ctx.moveTo(0,y*m);ctx.lineTo(w,y*m);ctx.stroke();});
-  ctx.fillStyle="#cbd5e1";pisText(ctx,m);
-  ctx.strokeStyle="rgba(8,145,178,.78)";pisCiary(ctx,m);
-}
-// Aká časť písmena je už prejdená. Počíta sa na malom plátne, aby to nebrzdilo.
-function pisPokrytie(){
-  const M=2,W=100*M,H=76*M,data=f=>{const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");f(x);return x.getImageData(0,0,W,H).data;};
-  if(!pisMaska)pisMaska=data(x=>pisText(x,M));
-  const t=data(x=>pisCiary(x,M));
-  let vsetko=0,prejdene=0;
-  for(let i=3;i<t.length;i+=4)if(pisMaska[i]>110){vsetko++;if(t[i]>60)prejdene++;}
-  return vsetko?prejdene/vsetko:0;
-}
-(function(){
-  const cv=document.getElementById("platno");let prst=null;
-  const bod=e=>{const b=cv.getBoundingClientRect();return [(e.clientX-b.left)/b.width*100,(e.clientY-b.top)/b.height*76];};
-  cv.addEventListener("pointerdown",e=>{
-    if(prst!==null)return;               // dlaň položená na displeji nesmie čmárať
-    prst=e.pointerId;try{cv.setPointerCapture(prst);}catch(_){}
-    pisTahy.push([bod(e)]);kresliPlatno();e.preventDefault();
-  });
-  cv.addEventListener("pointermove",e=>{
-    if(e.pointerId!==prst)return;
-    (e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents():[e]).forEach(x=>pisTahy[pisTahy.length-1].push(bod(x)));
-    kresliPlatno();
-  });
-  const koniec=e=>{
-    if(e.pointerId!==prst)return;
-    prst=null;
-    if(document.getElementById("pisanieSprava").textContent||pisPokrytie()<.85)return;
-    pisHotove.add(pisZnak());ukazPisRad();
-    const m=PRAISE_PISANIE[Math.floor(Math.random()*PRAISE_PISANIE.length)];
-    document.getElementById("pisanieSprava").textContent=`⭐ ${m}`;spk(m);
-  };
-  ["pointerup","pointercancel","lostpointercapture"].forEach(n=>cv.addEventListener(n,koniec));
-  addEventListener("resize",()=>{if(document.getElementById("pisanie").classList.contains("show"))kresliPlatno();});
-})();
 function zavriAlbum(){document.getElementById("album").classList.remove("show");}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){zavriAlbum();zavriPisanie();}});
 
@@ -3262,7 +3562,7 @@ function skipQuestion(){
  // Náhrada má rovnakú náročnosť a nie je z posledných kvízov. Predtým bola úplne
  // náhodná, takže preskočením sa ťažká otázka vymenila za ľahkú.
  // Písmená sa menia za písmená a ostatné za ostatné, nech ich je v kvíze stále rovnako.
- var druh=pool.filter(function(q){return !q.tvary===!questions[cur].tvary;});if(druh.length)pool=druh;
+ var druh=pool.filter(function(q){return !q.tvary===!questions[cur].tvary&&!q.pise===!questions[cur].pise;});if(druh.length)pool=druh;
  var rovnake=pool.filter(function(q){return q.diff===questions[cur].diff;});
  questions[cur]=vazenyShuffle(rovnake.length?rovnake:pool)[0];
  skipsLeft--;

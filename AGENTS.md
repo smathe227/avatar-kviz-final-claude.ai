@@ -30,7 +30,7 @@ je nasadenie.
 
 | Súbor | Čo v ňom je |
 |---|---|
-| `index.html` | **Celá aplikácia** — 3409 riadkov, štýly + markup + logika |
+| `index.html` | **Celá aplikácia** — 3709 riadkov, štýly + markup + logika |
 | `service-worker.js` | Cache stratégia, konštanta `VERSION` |
 | `manifest.webmanifest` | PWA metadáta, ikony, `lang: sk` |
 | `avatar-assets/avatar_01..39` | Pôvodné obrázky do puzzle (39 súborov, z toho 21 rôznych) |
@@ -49,35 +49,35 @@ Riadky sú orientačné — po väčšej úprave už sedieť nebudú.
 
 | Riadky | Obsah |
 |---|---|
-| 17–575 | `<style>` — celá grafika, tmavá paleta, ohnivé pozadie |
-| 577–776 | markup — brána, ovládanie, puzzle, otázka, koniec, album, písanie prstom |
-| 777–891 | konštanty a stav (`QUIZ_*`, `POINTS`, `STAGES`, `SKIP_LIMIT`, `dlzka`, `trening`, `micMoze`) |
-| 892–943 | obrázky k matematike — `pasik`, `pas20`, `pocitadlo`, `svgHodiny`, `peniazeHtml`, `kockyDesiatky` |
-| 944–1740 | **banka otázok** — `dopolnPodlaOsnov` (1043), `buildMathQuestions` (1138), `buildGeneralQuestions` (1346), `buildAvatarQuestions` (1529), `buildLetterQuestions` (1685), `assignDifficulty` (1723) |
-| 1741–1815 | zostavenie kvízu — `takeBalanced`, `takeMath`, `takeGeneral`, `composeQuiz` |
-| 1816–1876 | puzzle a ukazovatele postupu |
-| 1877–2179 | hlas von (TTS) — výber hlasu, čísla na slová, `spk`, `citajVysvetlenie`, `readFull` |
-| 2180–2519 | hlas dnu — vypínač `toggleMic`, rozpoznávanie reči, `matchVoiceAnswer` |
-| 2520–2868 | vykreslenie otázky (`makeBtn`, `showMath`, `svgIskierka`), vyhodnotenie, precvičenie chýb, `oslava`, koncová obrazovka |
-| 2869–2998 | ukladanie stavu, história, vracajúce sa chyby, klávesnica |
-| 2999–3409 | štart, album, písanie prstom (`otvorPisanie` 3103), dĺžka kvízu, preskočenie, reset, koniec, iskry |
+| 17–585 | `<style>` — celá grafika, tmavá paleta, ohnivé pozadie |
+| 587–798 | markup — brána, ovládanie, puzzle, otázka, koniec, album, písanie prstom |
+| 799–914 | konštanty a stav (`QUIZ_*`, `POINTS`, `STAGES`, `SKIP_LIMIT`, `dlzka`, `trening`, `micMoze`) |
+| 915–966 | obrázky k matematike — `pasik`, `pas20`, `pocitadlo`, `svgHodiny`, `peniazeHtml`, `kockyDesiatky` |
+| 967–1769 | **banka otázok** — `dopolnPodlaOsnov` (1066), `buildMathQuestions` (1161), `buildGeneralQuestions` (1369), `buildAvatarQuestions` (1552), `buildLetterQuestions` (1708), `assignDifficulty` (1752) |
+| 1770–1858 | zostavenie kvízu — `takeBalanced`, `takeMath`, `takeGeneral`, `vyberPisanie`, `composeQuiz` |
+| 1859–1919 | puzzle a ukazovatele postupu |
+| 1920–2229 | hlas von (TTS) — výber hlasu, čísla na slová, `spk`, `citajVysvetlenie`, `readFull` |
+| 2230–2572 | hlas dnu — vypínač `toggleMic`, rozpoznávanie reči, `matchVoiceAnswer` |
+| 2573–2963 | vykreslenie otázky (`makeBtn`, `showMath`, `svgIskierka`), vyhodnotenie, písanie v kvíze (`ukazPisanie`, `hotovePisanie`), precvičenie chýb, `oslava`, koncová obrazovka |
+| 2964–3093 | ukladanie stavu, história, vracajúce sa chyby, klávesnica |
+| 3094–3709 | štart, album, písanie prstom (`TAHY` 3199, `vytvorPisanie` 3252), dĺžka kvízu, preskočenie, reset, koniec, iskry |
 
 ## Banka otázok
 
-920 otázok sa generuje pri načítaní (`buildQuestionBank()`), neexistuje ako
+966 otázok sa generuje pri načítaní (`buildQuestionBank()`), neexistuje ako
 dátový súbor. Rozdelenie: **matematika 488, svet okolo nás 146, písmená
-201, Avatar 85**,
-naprieč 41 okruhmi (`skill`).
+201, písanie prstom 46, Avatar 85**,
+naprieč 42 okruhmi (`skill`).
 
-Jeden kvíz má **30 otázok** — 12 matematika, 11 všeobecné, 7 Avatar. Poradie
+Jeden kvíz má **30 otázok** — 12 matematika, 9 všeobecné, 5 Avatar, 4 písanie prstom. Poradie
 kategórií určuje pevné pole `pattern` v `composeQuiz()`; jeho dĺžka aj počty
-musia sedieť s `QUIZ_MATH` / `QUIZ_GEN` / `QUIZ_AVA`, inak sa kvíz skráti.
+musia sedieť s `QUIZ_MATH` / `QUIZ_GEN` / `QUIZ_AVA` / `PIS_POCET`, inak sa kvíz skráti.
 
-Krátky kvíz (`dlzka=15`) je prvá polovica toho istého poľa `pattern`: 6 / 6 / 3.
+Krátky kvíz (`dlzka=15`) je prvá polovica toho istého poľa `pattern`: 6 / 4 / 3 / 2.
 Ak `pattern` zmeníš, skontroluj aj tieto počty v `composeQuiz()`.
 
-Z 11 všeobecných otázok sú vždy 2 bezpečnosť a 3 písmená (v krátkom kvíze 1 a 2),
-vyberá ich `takeGeneral()`.
+Z 9 všeobecných otázok sú vždy 2 bezpečnosť a 2 písmená (v krátkom kvíze 1 a 1),
+vyberá ich `takeGeneral()`. Úlohy na písanie (`pise`) vyberá len `vyberPisanie()`.
 
 **Matematika ide podľa učiva 1. ročníka** (štátny vzdelávací program ŠPÚ): znaky
 `<`, `>`, `=`, usporiadanie čísel, susedia čísla, desiatky a jednotky, rozklad, telesá.
@@ -122,7 +122,7 @@ otázky sa neztratia; keby si sa k stropu priblížil, zdvihni ho.
 Toto sú opravy skutočných chýb. Komentáre v kóde vysvetľujú prečo — nemaž ich.
 
 **Verzia cache.** Pri každej zmene, ktorá sa má dostať k používateľke, zdvihni
-`VERSION` v `service-worker.js` (teraz `v16`). Bez toho môže telefón ďalej
+`VERSION` v `service-worker.js` (teraz `v17`). Bez toho môže telefón ďalej
 servírovať staré súbory.
 
 **Epocha čítania (`ttsEpoch`).** Čítanie otázky je asynchrónny cyklus. Keď
@@ -163,8 +163,16 @@ len `ZAKLAD` (bez `avatar_*`); puzzle obrázky pribúdajú do cache až keď sa
 zobrazia. Nedávaj ich do `install`, na mobilných dátach by to bolo vyše 40 fotiek
 naraz. Nový obrázok pridaj do `AVATAR_IMAGES` aj do `ASSETS`.
 
-**Písanie prstom nehodnotí.** Žiadne body, uloženie ani „zle". Kým dieťa neprejde
-väčšinu písmena, appka mlčí. Smer ťahov nekontroluje.
+**Písanie prstom.** `TAHY` drží pre každý tvar poradie a smer ťahov (stredy čiar
+z vloženého písma — pri zmene písma ich treba odvodiť znova). Zelená = správna cesta,
+oranžová = zablúdenie; bodka so šípkou ukazuje, kde pokračovať. Nikdy nepíš „zle"
+a hotovú časť nemaž. Ťahy sa dajú písať v ľubovoľnom poradí, smer je pevný. Obe plochy
+(cvičenie aj kvíz) používajú to isté `vytvorPisanie()`.
+
+**Písanie v kvíze sa neráta do úspešnosti.** Záznam v `answeredLog` má `pis:true`: dáva
+body a dielik, ale nie percentá, sériu ani históriu — nedá sa pokaziť, tak by výsledky
+skresľovalo. „Ďalej bez písania" nič neuberá. Písmeno s tromi a viac usmerneniami sa vráti
+cez `chyby`. Počas písania mikrofón nepočúva (`piseSa()`).
 
 **Iskierka a oslava.** Sprievodkyňa sa nikdy nemračí. Oslava beží len po dohranom
 kvíze, nová hra ju ukončí a pri vypnutých animáciách sa svetielka nekreslia.
@@ -205,7 +213,7 @@ Testy neexistujú, takže over ručne:
      eval(js.slice(0,js.indexOf("function shuffle(a)"))+";console.log(QUESTIONS.length)");
    '
    ```
-   Očakávaj 920 (alebo viac, ak si otázky pridal).
+   Očakávaj 966 (alebo viac, ak si otázky pridal).
 2. Appka nabehne cez `python3 -m http.server`, kvíz sa dá dohrať do konca.
 3. Hlas prečíta otázku a rýchle preklikanie ho nezacyklí.
 4. Ak si menil súbory, ktoré vidí používateľka — zdvihnutá `VERSION`.
